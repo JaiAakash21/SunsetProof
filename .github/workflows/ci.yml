@@ -1,0 +1,50 @@
+name: SunsetProof CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+  push:
+    branches:
+      - main
+      - develop
+
+jobs:
+  validate:
+    name: Typecheck, Build, Unit Tests & Secret Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            static/sunsetproof-ui/package-lock.json
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install Custom UI dependencies
+        run: npm --prefix static/sunsetproof-ui ci
+
+      - name: Root TypeScript check
+        run: npm run typecheck
+
+      - name: Custom UI TypeScript check
+        run: npm run typecheck:ui
+
+      - name: Build Custom UI bundle
+        run: npm run build:ui
+
+      - name: Run unit test suite
+        run: npm run test:unit
+
+      - name: Run secret exposure check
+        run: npm run check:secrets
