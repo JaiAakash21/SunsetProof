@@ -160,11 +160,11 @@ Observed on `2026-12-18` after final code/test edits (`npm run validate`):
 
 ## 13. Git Commit Hash
 
-- Implementation commit: *(recorded in follow-up commit after push — see Git log / PR)*
+- Implementation commit (`feat/platform-integration`): `264403794499ee35390d292729bb1ec46ba770c3`
 
 ## 14. Pull Request URL
 
-- PR (`feat/platform-integration` -> `develop`): *(recorded in follow-up commit after PR creation)*
+- PR #1 (`feat/platform-integration` -> `develop`): https://github.com/JaiAakash21/SunsetProof/pull/1
 
 ---
 
