@@ -30,7 +30,7 @@ export const RESOLVER_CONTRACTS: Readonly<
     operation: 'listApis',
     mutating: false,
     authorizationRequirement:
-      'Authenticated Jira principal scoped to installation; filters/redacts items where governing Confluence spec is inaccessible.',
+      'Authenticated Jira principal scoped to installation; verify live Confluence spec and linked Jira visibility before returning each item or readiness counts. Omit inaccessible items without hidden counts.',
     validationRequirement:
       'Optional cursor (bounded string), limit (1..50, default 25), includeSynthetic (boolean).',
     paginationBehavior:
@@ -46,7 +46,7 @@ export const RESOLVER_CONTRACTS: Readonly<
     operation: 'getApiDetails',
     mutating: false,
     authorizationRequirement:
-      'Authenticated principal with live read access to governing Confluence spec page; inaccessible source returns generic unavailable/forbidden without leaking hidden identifiers.',
+      'Authenticated principal with live read access to governing Confluence spec page and every linked Jira issue before returning details; inaccessible source returns a generic unavailable error without hidden identifiers or counts.',
     validationRequirement: 'Required valid BoundedId `apiId`.',
     paginationBehavior:
       'Loads all consumers via internal paginated KVS loop and propagates `consumersComplete` flag to engine.',
@@ -82,7 +82,7 @@ export const RESOLVER_CONTRACTS: Readonly<
     operation: 'registerConsumer',
     mutating: true,
     authorizationRequirement:
-      'Authenticated API owner or maintainer for target `apiId` with live Jira access if `linkedIssueKey` is supplied.',
+      'Authenticated API owner or maintainer for target `apiId` with live governing Confluence spec access and live Jira access if an issue is linked.',
     validationRequirement:
       'Validates `apiId`, `consumerId`, `name`, `teamName`, `criticality`, optional `ownerAccountId`, and optional `linkedIssueKey`.',
     paginationBehavior: 'Not paginated.',
@@ -100,7 +100,7 @@ export const RESOLVER_CONTRACTS: Readonly<
     operation: 'getApiReadiness',
     mutating: false,
     authorizationRequirement:
-      'Authenticated principal with live Confluence spec access; Jira issues evaluated under `api.asUser()`.',
+      'Authenticated principal with live Confluence spec and linked Jira access via `api.asUser()`; inaccessible required sources return a generic unavailable outcome without hidden identifiers or counts.',
     validationRequirement: 'Required valid BoundedId `apiId`.',
     paginationBehavior:
       'Internally paginates all consumers/discovery records; incomplete pagination forces `BLOCKED`.',
@@ -119,7 +119,7 @@ export const RESOLVER_CONTRACTS: Readonly<
     operation: 'submitEvidence',
     mutating: true,
     authorizationRequirement:
-      'Authenticated assigned consumer owner or API owner/maintainer; `attesterAccountId` is always derived server-side.',
+      'Authenticated assigned consumer owner or API owner/maintainer with live governing spec and linked Jira access; `attesterAccountId` is always derived server-side.',
     validationRequirement:
       'Validates `apiId`, `consumerId`, `expectedConsumerRevision` (>= 1), `artifactType`, HTTPS `artifactUrl` (<= 2048 chars), `outcome`, and optional `notes`/`deploymentRevision`.',
     paginationBehavior: 'Not paginated.',
@@ -138,7 +138,7 @@ export const RESOLVER_CONTRACTS: Readonly<
     operation: 'acknowledgeDocChange',
     mutating: true,
     authorizationRequirement:
-      'Authenticated consumer owner or API owner/maintainer.',
+      'Authenticated consumer owner or API owner/maintainer with live governing spec and linked Jira access.',
     validationRequirement:
       'Validates `apiId`, `consumerId`, `expectedConsumerRevision`, and 64-char SHA-256 `acknowledgedDocHash`.',
     paginationBehavior: 'Not paginated.',
@@ -155,7 +155,7 @@ export const RESOLVER_CONTRACTS: Readonly<
     operation: 'getAuditHistory',
     mutating: false,
     authorizationRequirement:
-      'Authenticated principal with live access to governing API spec; audit metadata must not leak restricted source details.',
+      'Authenticated principal with live access to governing API spec and Jira issues referenced by audit data; inaccessible required sources return a generic unavailable error without restricted metadata or counts.',
     validationRequirement:
       'Validates `apiId` and pagination (`limit` capped at 100 max displayed events).',
     paginationBehavior:

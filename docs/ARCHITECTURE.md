@@ -53,7 +53,7 @@ To prevent unbounded array contention and lost updates:
   - `inst:<installationId>:audit:<apiId>:<eventId>`
   - `inst:<installationId>:seed`
 - Prefix queries are paginated (`PaginatedReadResult<T>`). Incomplete reads set `complete: false` and force `BLOCKED`.
-- **No shared audit-head read-modify-write:** Documented Forge KVS `transaction.set` does not expose compare-and-swap. Instead, P0 targets a tested per-entity optimistic revision strategy using create-only keys (`FAIL_IF_EXISTS` where supported) storing the canonical entity revision and its audit record together, rejecting same-base competing edits with `CONFLICT_REVISION`.
+- **Concurrency gate:** Forge KVS `kvs.set` documents `FAIL_IF_EXISTS`, but KVS `transaction.set` does not expose that option or compare-and-swap. The unversioned `api` and `consumer` key builders above are only scaffold keys; writing revisions through them with default last-write-wins would lose concurrent edits. Member 3 must first prove a versioned create-only record design under two same-base writes and define how audit data is committed consistently. Until that spike passes, governance writes are limited to a disclosed single-writer demo and no optimistic-concurrency guarantee is claimed. Never use a shared audit-head read-modify-write.
 - **Audit display:** Show the latest 100 events (`CONTRACT_LIMITS.MAX_AUDIT_DISPLAY_LIMIT`) without deleting historical records. KVS is never labeled immutable or tamper-proof.
 
 ## 5. Dual Contract Fingerprinting

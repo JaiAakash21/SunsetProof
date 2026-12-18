@@ -16,7 +16,6 @@
     "isolatedModules": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "noEmit": true,
     "baseUrl": ".",
     "paths": {
       "@sunsetproof/contracts": ["src/types.ts"]

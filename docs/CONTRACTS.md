@@ -51,14 +51,14 @@ Authoritative machine-readable specs are exported by [`RESOLVER_CONTRACTS`](../s
 
 | Operation | Mutating | Authorization | Pagination | Error Codes |
 | :--- | :--- | :--- | :--- | :--- |
-| `listApis` | No | Authenticated principal; redacts/filters inaccessible specs | Cursor-paginated (`limit` 1..50, default 25) | `UNAUTHENTICATED`, `VALIDATION_ERROR`, `UPSTREAM_ERROR`, `NOT_IMPLEMENTED` |
-| `getApiDetails` | No | Live Confluence spec read access via `api.asUser()` | Full consumer pagination (`consumersComplete`) | `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `SOURCE_UNAVAILABLE`, `CONFLUENCE_NOT_LINKED`, `VALIDATION_ERROR`, `NOT_IMPLEMENTED` |
+| `listApis` | No | Live spec and linked Jira visibility per returned item; omit inaccessible items and hidden counts | Cursor-paginated (`limit` 1..50, default 25) | `UNAUTHENTICATED`, `VALIDATION_ERROR`, `UPSTREAM_ERROR`, `NOT_IMPLEMENTED` |
+| `getApiDetails` | No | Live Confluence spec and all linked Jira issue access via `api.asUser()`; generic unavailable response on inaccessible sources | Full consumer pagination (`consumersComplete`) | `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `SOURCE_UNAVAILABLE`, `CONFLUENCE_NOT_LINKED`, `VALIDATION_ERROR`, `NOT_IMPLEMENTED` |
 | `registerApi` | Yes | Admin or authorized platform owner + live spec read access | None | `UNAUTHENTICATED`, `FORBIDDEN`, `VALIDATION_ERROR`, `CONFLICT_REVISION`, `SOURCE_UNAVAILABLE`, `CONFLUENCE_NOT_LINKED`, `NOT_IMPLEMENTED` |
-| `registerConsumer` | Yes | API owner/maintainer + live Jira access if issue linked | None | `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `CONFLICT_REVISION`, `SOURCE_UNAVAILABLE`, `NOT_IMPLEMENTED` |
-| `getApiReadiness` | No | Live Confluence spec + per-user Jira issue visibility | Full consumer & discovery pagination | `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `SOURCE_UNAVAILABLE`, `CONFLUENCE_NOT_LINKED`, `RATE_LIMITED`, `UPSTREAM_ERROR`, `NOT_IMPLEMENTED` |
-| `submitEvidence` | Yes | Assigned consumer owner or API owner/maintainer; server-derived attester | None | `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `CONFLICT_REVISION`, `SOURCE_UNAVAILABLE`, `CONFLUENCE_NOT_LINKED`, `NOT_IMPLEMENTED` |
-| `acknowledgeDocChange` | Yes | Consumer owner or API owner/maintainer | None | `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `CONFLICT_REVISION`, `NOT_IMPLEMENTED` |
-| `getAuditHistory` | No | Live spec read access; redacts restricted metadata | Cursor-paginated, display cap 100 | `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `NOT_IMPLEMENTED` |
+| `registerConsumer` | Yes | API owner/maintainer + live spec and linked Jira access | None | `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `CONFLICT_REVISION`, `SOURCE_UNAVAILABLE`, `NOT_IMPLEMENTED` |
+| `getApiReadiness` | No | Live Confluence spec and linked Jira visibility; generic unavailable response on inaccessible required sources | Full consumer & discovery pagination | `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `SOURCE_UNAVAILABLE`, `CONFLUENCE_NOT_LINKED`, `RATE_LIMITED`, `UPSTREAM_ERROR`, `NOT_IMPLEMENTED` |
+| `submitEvidence` | Yes | Assigned consumer owner or API owner/maintainer + live spec and linked Jira access; server-derived attester | None | `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `CONFLICT_REVISION`, `SOURCE_UNAVAILABLE`, `CONFLUENCE_NOT_LINKED`, `NOT_IMPLEMENTED` |
+| `acknowledgeDocChange` | Yes | Consumer owner or API owner/maintainer + live spec and linked Jira access | None | `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `CONFLICT_REVISION`, `NOT_IMPLEMENTED` |
+| `getAuditHistory` | No | Live spec and referenced Jira issue access; generic unavailable response on inaccessible required sources | Cursor-paginated, display cap 100 | `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `NOT_IMPLEMENTED` |
 | `seedDemo` | Yes | Explicitly authorized admin + `confirmSyntheticSeed: true` | None (checkpointed) | `UNAUTHENTICATED`, `FORBIDDEN`, `VALIDATION_ERROR`, `CONFLUENCE_NOT_LINKED`, `SEED_PARTIAL_FAILURE`, `RATE_LIMITED`, `UPSTREAM_ERROR`, `NOT_IMPLEMENTED` |
 
 ## 4. Synthetic Payment API Fixture Expectations
