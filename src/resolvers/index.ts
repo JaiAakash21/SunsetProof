@@ -1,73 +1,49 @@
 /**
- * SunsetProof — Forge Resolver Registration (Phase 0 Scaffold)
+ * SunsetProof — Forge Resolver Registration
  *
  * Owner: Member 1 (Platform and Integration)
  * Branch: feat/platform-integration
  *
- * All resolvers return explicit `NOT_IMPLEMENTED` responses during Phase 0.
- * No resolver ever returns fabricated success or trusts client-supplied identity.
+ * Wires all nine resolver operations through the trusted identity, runtime
+ * validation, authorization, source-visibility, and error-sanitization pipeline.
+ * Unwired governance operations fail closed with explicit `NOT_IMPLEMENTED`.
  */
 
 import Resolver from '@forge/resolver';
-import { randomUUID } from 'node:crypto';
+import { ResolverOperation } from '@sunsetproof/contracts';
 import {
-  AcknowledgeDocChangeData,
-  GetApiDetailsData,
-  GetAuditHistoryData,
-  ListApisData,
-  ReadinessResult,
-  RegisterApiData,
-  RegisterConsumerData,
-  ResolverOperation,
-  SeedDemoPayload,
-  DemoSeedResult,
-  SubmitEvidenceData
-} from '@sunsetproof/contracts';
-import { createNotImplementedResponse } from './contracts';
+  ResolverPipelineDependencies,
+  executeResolverPipeline
+} from './pipeline';
 
-const resolver = new Resolver();
+const RESOLVER_OPERATIONS: readonly ResolverOperation[] = [
+  'listApis',
+  'getApiDetails',
+  'registerApi',
+  'registerConsumer',
+  'getApiReadiness',
+  'submitEvidence',
+  'acknowledgeDocChange',
+  'getAuditHistory',
+  'seedDemo'
+];
 
-function buildMetaContext(): { requestId: string; timestamp: string } {
-  return {
-    requestId: randomUUID(),
-    timestamp: new Date().toISOString()
-  };
-}
+export function createSunsetProofResolver(
+  deps: Partial<ResolverPipelineDependencies> = {}
+): Resolver {
+  const resolver = new Resolver();
 
-function registerScaffoldResolver<TData>(operation: ResolverOperation): void {
-  resolver.define(operation, () => {
-    const { requestId, timestamp } = buildMetaContext();
-    return createNotImplementedResponse<TData>(operation, requestId, timestamp);
-  });
-}
-
-registerScaffoldResolver<ListApisData>('listApis');
-registerScaffoldResolver<GetApiDetailsData>('getApiDetails');
-registerScaffoldResolver<RegisterApiData>('registerApi');
-registerScaffoldResolver<RegisterConsumerData>('registerConsumer');
-registerScaffoldResolver<ReadinessResult>('getApiReadiness');
-registerScaffoldResolver<SubmitEvidenceData>('submitEvidence');
-registerScaffoldResolver<AcknowledgeDocChangeData>('acknowledgeDocChange');
-registerScaffoldResolver<GetAuditHistoryData>('getAuditHistory');
-
-resolver.define('seedDemo', ({ payload }: { payload?: SeedDemoPayload }) => {
-  const { requestId, timestamp } = buildMetaContext();
-  if (!payload || payload.confirmSyntheticSeed !== true) {
-    return {
-      ok: false,
-      error: {
-        code: 'VALIDATION_ERROR',
-        message: 'Explicit confirmation (`confirmSyntheticSeed: true`) is required to seed synthetic demo resources.',
-        retryable: false
-      },
-      meta: { requestId, timestamp }
-    };
+  for (const operation of RESOLVER_OPERATIONS) {
+    resolver.define(operation, (req) =>
+      executeResolverPipeline(
+        operation,
+        { payload: req.payload, context: req.context },
+        deps
+      )
+    );
   }
-  return createNotImplementedResponse<DemoSeedResult>(
-    'seedDemo',
-    requestId,
-    timestamp
-  );
-});
 
-export const handler = resolver.getDefinitions();
+  return resolver;
+}
+
+export const handler = createSunsetProofResolver().getDefinitions();
