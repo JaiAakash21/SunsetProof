@@ -174,3 +174,28 @@ Observed on `2026-12-18` after final code/test edits (`npm run validate`):
 2. Coordinate with Member 3 (`feat/atlassian-governance`) to implement `ResolverGovernancePort` using `src/security/` and `src/services/` (including the KVS concurrency spike) and wire it in `src/resolvers/index.ts`.
 3. Coordinate with Member 2 (`feat/verification-engine`) so `getApiReadiness` / `getApiDetails` / `submitEvidence` invoke real `evaluateApiReadiness`.
 4. Run a coordinated `forge deploy -e development` smoke test on `goodfellas-codegeist.atlassian.net` to verify live `api.asUser()` Jira/Confluence permissions across both permitted and non-permitted users.
+
+---
+
+## 16. Member 1 Phase 1.1 — Review Corrections (2026-12-19)
+
+This section supersedes the identity, error-sanitization, test-count and CI status descriptions above for the reviewed version. The original Phase 1 evidence is retained as historical evidence.
+
+| Review finding | Correction / verification |
+| :--- | :--- |
+| P0: ordinary error prose and allowed detail keys could leak restricted metadata | Top-level errors now use a fixed message for each recognized code; unknown codes become `INTERNAL_ERROR`. Only the actual operation, recognized validation field, known unauthenticated reason, or bounded rate-limit retry value can reach the UI. Raw service prose is discarded. |
+| P0: inconsistent or noncanonical installation/site identifiers | Normalize the documented UUID and full installation ARI representations. Cross-check installation and site metadata across server context sources, fail closed on conflicts, and never establish site identity from a modifiable frontend cloud ID. Removed nested principal fallback. |
+| P1: incoming job ID used as a request ID | Only Forge's app-context invocation ID or a fresh server-generated UUID is used. |
+| P1: regression coverage | Added tests for conflicting and malformed identities, actual installed resolver SDK removal of spoofed frontend identity/installation, generated correlation IDs, error metadata leakage, and authorized mocked execution order. Existing authorization/visibility denial tests remain. |
+
+### Observed validation in the isolated Codex workspace
+
+- Exact original Git tree matched the PR head tree before edits. Node.js `24.24.0`; both root and UI dependencies installed using the committed lockfiles.
+- `npm run validate`: **PASS** (both TypeScript checks, 254-module production UI build, **35/35 unit tests** in three files, zero skipped, secret scan zero matches).
+- `git diff --check`: **PASS**.
+- `forge lint --non-interactive` with Forge CLI 16.1.0: **BLOCKED — NOT LOGGED IN**. Usage analytics disabled in the isolated workspace; no credentials were requested or transferred. The manifest and dependencies were not changed. Prior authenticated Phase 1 lint passed; repeat authenticated lint before shared deployment/release.
+- Previous GitHub Actions run (Phase 1 head `7397656`): **SUCCESS** ([run 50347193107](https://github.com/JaiAakash21/SunsetProof/actions/runs/50347193107)). Phase 1.1 CI will validate the new PR head after push.
+
+### Integration and release gates
+
+All nine operations still return explicit `NOT_IMPLEMENTED` for valid authenticated requests until the real governance port is wired. The successful execution test uses a synthetic mock; it is not a live Jira/Confluence access test. Member 3 must check source visibility for every list item and sanitize nested result data (including seeder checkpoint errors). Real multi-user tenant permission checks, KVS optimistic-concurrency proof, coordinated development deployment, authenticated Forge lint and clean-site installation remain pending. No changes to the shared contract, manifest, other members' implementation, lab app or production environment.

@@ -84,6 +84,12 @@ export interface ResolverGovernancePort {
 
   /**
    * Executes the governed operation using Member 3 services + Member 2 engine.
+   * listApis must enforce visibility per returned item and omit hidden counts;
+   * a single operation-level visibility decision is not a substitute.
+   * All success models, including seed checkpoints/embedded failures and
+   * audit data, must contain only authorized resource context and controlled
+   * messages. The pipeline sanitizes top-level ApplicationError responses;
+   * it cannot independently validate the visibility of service result data.
    */
   executeOperation<TOp extends ResolverOperation>(
     auth: AuthenticatedAuthContext,

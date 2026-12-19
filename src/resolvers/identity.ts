@@ -1,21 +1,12 @@
 /**
- * SunsetProof — M1-06 Trusted Forge Invocation Identity Extraction
+ * SunsetProof — trusted Forge invocation identity (Custom UI).
  *
- * Owner: Member 1 (Platform and Integration)
- * Branch: feat/platform-integration
- *
- * SECURITY INVARIANTS:
- * 1. Derives caller identity exclusively from documented server-side Forge
- *    context (`@forge/resolver` `req.context` populated from `backendRuntimePayload`
- *    and `@forge/api` `getAppContext()`).
- * 2. NEVER reads `accountId`, `installationId`, `siteId`, `role`, or `requestId`
- *    from `req.payload`.
- * 3. Unknown, missing, or malformed principal / installation / site context
- *    ALWAYS fails closed (`authenticated: false`).
- * 4. NEVER grants `ADMIN` or `API_OWNER` privileges by default and NEVER infers
- *    admin rights from app installation alone; defaults strictly to `'READER'`.
+ * The locked @forge/resolver SDK replaces accountId, installation and
+ * installContext with backendRuntimePayload values. The rest of the incoming
+ * context is not an authority (for example cloudId, principal, role, jobId).
+ * Cross-check cloudId when present, but never use it to establish a site.
+ * getAppContext() supplies independent server-side installation metadata.
  */
-
 import { getAppContext, type AppContext } from '@forge/api';
 import { randomUUID } from 'node:crypto';
 import {
@@ -23,9 +14,11 @@ import {
   UserAuthorizationContext
 } from '@sunsetproof/contracts';
 
-const SAFE_IDENTIFIER_PATTERN = /^[A-Za-z0-9:._/-]{1,256}$/;
-const SAFE_ACCOUNT_ID_PATTERN = /^[A-Za-z0-9:._-]{1,128}$/;
-const SITE_ARI_PREFIX = 'ari:cloud:';
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ACCOUNT_ID_PATTERN = /^[A-Za-z0-9:._-]{1,128}$/;
+const INSTALLATION_PREFIX = 'ari:cloud:ecosystem::installation/';
+const SITE_ARI_PATTERN = /^ari:cloud:(?:jira|confluence)::site\/([^/]+)$/;
+const INVOCATION_ID_PATTERN = /^[A-Za-z0-9:._-]{1,256}$/;
 
 export interface IdentityExtractionOptions {
   channel?: RequestChannel;
@@ -33,84 +26,66 @@ export interface IdentityExtractionOptions {
   generateRequestId?: () => string;
 }
 
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
+function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function readSafeString(
-  value: unknown,
-  pattern: RegExp = SAFE_IDENTIFIER_PATTERN
-): string | null {
-  if (typeof value !== 'string') {
-    return null;
-  }
-  const trimmed = value.trim();
-  if (trimmed.length === 0 || trimmed !== value || trimmed.includes('..')) {
-    return null;
-  }
-  if (!pattern.test(trimmed)) {
-    return null;
-  }
-  return trimmed;
+function readSafeString(value: unknown, pattern: RegExp): string | null {
+  return typeof value === 'string' && value === value.trim() &&
+    !value.includes('..') && pattern.test(value) ? value : null;
 }
 
-function readAriIdentifier(
-  value: unknown,
-  preferredProperty?: 'installationId'
-): string | null {
-  if (typeof value === 'string') {
-    return readSafeString(value);
-  }
-  if (!isPlainRecord(value)) {
-    return null;
-  }
-  if (preferredProperty && typeof value[preferredProperty] === 'string') {
-    const extracted = readSafeString(value[preferredProperty]);
-    if (extracted) {
-      return extracted;
-    }
-  }
-  const toStringFn = value['toString'];
-  if (typeof toStringFn === 'function') {
-    const stringified = String(toStringFn.call(value));
-    if (stringified !== '[object Object]') {
-      return readSafeString(stringified);
-    }
-  }
-  return null;
+function normalizeUuid(value: unknown): string | null {
+  return typeof value === 'string' && value.length === 36 && UUID_PATTERN.test(value)
+    ? value.toLowerCase()
+    : null;
 }
 
-function extractSiteCloudIdFromAri(installContextAri: string): string | null {
-  if (!installContextAri.startsWith(SITE_ARI_PREFIX)) {
-    return null;
-  }
-  const marker = '::site/';
-  const idx = installContextAri.indexOf(marker);
-  if (idx === -1) {
-    return null;
-  }
-  const suffix = installContextAri.slice(idx + marker.length);
-  return readSafeString(suffix);
+function parseInstallation(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  return normalizeUuid(value.startsWith(INSTALLATION_PREFIX)
+    ? value.slice(INSTALLATION_PREFIX.length) : value);
 }
 
-function extractSiteIdFromContexts(contexts: unknown): string | null {
-  if (!Array.isArray(contexts) || contexts.length === 0) {
-    return null;
+function parseSiteAri(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  return normalizeUuid(SITE_ARI_PATTERN.exec(value)?.[1]);
+}
+
+// SDK ARI objects may have a toString method; serialized backend objects
+// may only carry installationId. Validate both representations if available.
+function readInstallationId(value: unknown): string | null {
+  if (typeof value === 'string') return parseInstallation(value);
+  if (!isRecord(value)) return null;
+  const property = value['installationId'];
+  const fromProperty = property === undefined ? null : parseInstallation(property);
+  if (property !== undefined && !fromProperty) return null;
+
+  const method = value['toString'];
+  if (typeof method === 'function' && method !== Object.prototype.toString) {
+    const fromAri = parseInstallation(method.call(value));
+    if (!fromAri || (fromProperty && fromProperty !== fromAri)) return null;
+    return fromAri;
   }
-  for (const item of contexts) {
-    if (!isPlainRecord(item)) {
+  return fromProperty;
+}
+
+/** Use only installation contexts carrying a valid cloud ID, not workspace IDs. */
+function appendSiteContexts(value: unknown, candidates: Set<string>): boolean {
+  if (value === undefined) return true;
+  if (!Array.isArray(value)) return false;
+  for (const item of value) {
+    if (!isRecord(item)) return false;
+    const cloudId = item['cloudId'];
+    if (cloudId === undefined) {
+      // A context without a cloud ID cannot establish a Jira/Confluence site.
       continue;
     }
-    const cloudId = readSafeString(item['cloudId']);
-    if (cloudId) {
-      return cloudId;
-    }
-    const workspaceId = readSafeString(item['workspaceId']);
-    if (workspaceId) {
-      return workspaceId;
-    }
+    const siteId = normalizeUuid(cloudId);
+    if (!siteId) return false;
+    candidates.add(siteId);
   }
-  return null;
+  return true;
 }
 
 export function defaultReadForgeAppContext(): AppContext | null {
@@ -122,133 +97,94 @@ export function defaultReadForgeAppContext(): AppContext | null {
 }
 
 /**
- * Extracts a fail-closed `UserAuthorizationContext` strictly from server-side
- * Forge invocation context. Never inspects `req.payload`.
+ * Consumes only server-populated resolver context. Missing or conflicting
+ * installation/site identifiers fail closed, and identities are canonical UUIDs
+ * irrespective of whether the runtime represents them as a full ARI or UUID.
+ * No nested principal fallback: the SDK deliberately overwrites accountId.
  */
 export function extractTrustedInvocationContext(
   rawContext: unknown,
   options: IdentityExtractionOptions = {}
 ): UserAuthorizationContext {
-  const channel: RequestChannel = options.channel ?? 'CUSTOM_UI';
+  const channel = options.channel ?? 'CUSTOM_UI';
   const readAppContext = options.readAppContext ?? defaultReadForgeAppContext;
   const generateRequestId = options.generateRequestId ?? randomUUID;
 
-  const appContext = readAppContext();
-  const contextRecord = isPlainRecord(rawContext) ? rawContext : null;
+  let appContext: AppContext | null = null;
+  try {
+    appContext = readAppContext();
+  } catch {
+    // The server-injected resolver installation/installation context can
+    // still establish identity if AppContext is unavailable.
+  }
+  const requestId = readSafeString(appContext?.invocationId, INVOCATION_ID_PATTERN)
+    ?? generateRequestId();
+  const fail = (
+    reason: Extract<UserAuthorizationContext, { authenticated: false }>['reason']
+  ): UserAuthorizationContext => ({ authenticated: false, reason, requestId });
 
-  const requestId =
-    readSafeString(appContext?.invocationId) ??
-    readSafeString(contextRecord?.['jobId']) ??
-    generateRequestId();
+  if (!isRecord(rawContext)) return fail('INVALID_CONTEXT');
 
-  if (!contextRecord) {
+  const accountId = readSafeString(rawContext['accountId'], ACCOUNT_ID_PATTERN);
+  if (!accountId) return fail('MISSING_PRINCIPAL');
+
+  try {
+    const installationCandidates = new Set<string>();
+    const siteCandidates = new Set<string>();
+    const appendInstallation = (value: unknown): boolean => {
+      if (value === undefined) return true;
+      const installationId = readInstallationId(value);
+      if (!installationId) return false;
+      installationCandidates.add(installationId);
+      return true;
+    };
+    const appendInstallationRecord = (value: unknown): boolean => {
+      if (value === undefined) return true;
+      return isRecord(value) && value['ari'] !== undefined &&
+        appendInstallation(value['ari']) &&
+        appendSiteContexts(value['contexts'], siteCandidates);
+    };
+
+    if (!appendInstallation(appContext?.installationAri) ||
+        !appendInstallationRecord(appContext?.installation) ||
+        !appendInstallationRecord(rawContext['installation'])) {
+      return fail('INVALID_CONTEXT');
+    }
+
+    if (installationCandidates.size === 0) return fail('MISSING_INSTALLATION');
+    if (installationCandidates.size !== 1) return fail('INVALID_CONTEXT');
+
+    // installContext is overwritten by @forge/resolver from the backend
+    // runtime payload. Only the supported site's exact ARI format is valid.
+    const installContext = rawContext['installContext'];
+    if (installContext !== undefined) {
+      const siteId = parseSiteAri(installContext);
+      if (!siteId) return fail('INVALID_CONTEXT');
+      siteCandidates.add(siteId);
+    }
+    if (siteCandidates.size !== 1) return fail('INVALID_CONTEXT');
+
+    const installationId = [...installationCandidates][0];
+    const siteId = [...siteCandidates][0];
+    if (!installationId || !siteId) return fail('INVALID_CONTEXT');
+
+    // Client-side cloudId is only a consistency check, never a fallback.
+    const rawCloudId = rawContext['cloudId'];
+    if (rawCloudId !== undefined && normalizeUuid(rawCloudId) !== siteId) {
+      return fail('INVALID_CONTEXT');
+    }
+
     return {
-      authenticated: false,
-      reason: 'INVALID_CONTEXT',
+      authenticated: true,
+      accountId,
+      installationId,
+      siteId,
+      role: 'READER',
+      channel,
       requestId
     };
+  } catch {
+    // Malformed ARI objects must not throw across the resolver boundary.
+    return fail('INVALID_CONTEXT');
   }
-
-  // 1. Account ID: injected by @forge/resolver from backendRuntimePayload.principal.accountId.
-  //    Support nested principal.accountId only if top-level accountId is absent.
-  const nestedPrincipal = isPlainRecord(contextRecord['principal'])
-    ? contextRecord['principal']
-    : null;
-  const hasRawAccountId = 'accountId' in contextRecord && contextRecord['accountId'] !== undefined;
-  const accountId =
-    readSafeString(contextRecord['accountId'], SAFE_ACCOUNT_ID_PATTERN) ??
-    (!hasRawAccountId
-      ? readSafeString(nestedPrincipal?.['accountId'], SAFE_ACCOUNT_ID_PATTERN)
-      : null);
-
-  if (!accountId) {
-    return {
-      authenticated: false,
-      reason: 'MISSING_PRINCIPAL',
-      requestId
-    };
-  }
-
-  // 2. Installation ID: server-derived from AppContext.installationAri or req.context.installation.ari.
-  const contextInstallation = isPlainRecord(contextRecord['installation'])
-    ? contextRecord['installation']
-    : null;
-  const installationId =
-    readAriIdentifier(appContext?.installationAri, 'installationId') ??
-    readAriIdentifier(contextInstallation?.['ari'], 'installationId');
-
-  if (!installationId) {
-    return {
-      authenticated: false,
-      reason: 'MISSING_INSTALLATION',
-      requestId
-    };
-  }
-
-  // 3. Site ID: resolved from server installation contexts / installContext ARI / cloudId.
-  const appSiteId = extractSiteIdFromContexts(appContext?.installation?.contexts);
-  const ctxInstallationSiteId = extractSiteIdFromContexts(
-    contextInstallation?.['contexts']
-  );
-
-  const rawInstallContext = contextRecord['installContext'];
-  const validInstallContextString =
-    rawInstallContext === undefined ? null : readSafeString(rawInstallContext);
-  if (rawInstallContext !== undefined && !validInstallContextString) {
-    return {
-      authenticated: false,
-      reason: 'INVALID_CONTEXT',
-      requestId
-    };
-  }
-  const installContextSiteId = validInstallContextString
-    ? extractSiteCloudIdFromAri(validInstallContextString) ??
-      validInstallContextString
-    : null;
-
-  const rawCloudId = contextRecord['cloudId'];
-  const validCloudId =
-    rawCloudId === undefined ? null : readSafeString(rawCloudId);
-  if (rawCloudId !== undefined && !validCloudId) {
-    return {
-      authenticated: false,
-      reason: 'INVALID_CONTEXT',
-      requestId
-    };
-  }
-
-  // Reject inconsistent site claims if both installContext site ARI and cloudId are present.
-  if (
-    installContextSiteId &&
-    validCloudId &&
-    validInstallContextString?.includes('::site/') &&
-    installContextSiteId !== validCloudId
-  ) {
-    return {
-      authenticated: false,
-      reason: 'INVALID_CONTEXT',
-      requestId
-    };
-  }
-
-  const siteId =
-    appSiteId ?? ctxInstallationSiteId ?? installContextSiteId ?? validCloudId;
-
-  if (!siteId) {
-    return {
-      authenticated: false,
-      reason: 'INVALID_CONTEXT',
-      requestId
-    };
-  }
-
-  return {
-    authenticated: true,
-    accountId,
-    installationId,
-    siteId,
-    role: 'READER',
-    channel,
-    requestId
-  };
 }

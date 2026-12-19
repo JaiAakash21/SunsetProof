@@ -1,11 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   CONTRACT_LIMITS,
-  ResolverOperation
+  ResolverOperation,
+  ResolverResultMap,
+  GovernanceRole
 } from '@sunsetproof/contracts';
 import { createSunsetProofResolver } from '../../../src/resolvers';
 import {
   AuthenticatedAuthContext,
+  GovernanceExecutionResult,
+  PayloadFor,
   ResolverGovernancePort
 } from '../../../src/resolvers/dependencies';
 import {
@@ -16,15 +20,15 @@ import { validateResolverPayload } from '../../../src/resolvers/validation';
 
 const TRUSTED_CONTEXT = {
   accountId: '712020:member1-test',
-  installContext: 'ari:cloud:jira::site/goodfellas-site-id',
-  cloudId: 'goodfellas-site-id',
+  installContext: 'ari:cloud:jira::site/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  cloudId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   jobId: 'corr-job-001',
   installation: {
     ari: {
-      installationId: 'inst-goodfellas-dev',
-      toString: () => 'ari:cloud:ecosystem::installation/inst-goodfellas-dev'
+      installationId: '11111111-1111-4111-8111-111111111111',
+      toString: () => 'ari:cloud:ecosystem::installation/11111111-1111-4111-8111-111111111111'
     },
-    contexts: [{ cloudId: 'goodfellas-site-id' }]
+    contexts: [{ cloudId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' }]
   }
 };
 
@@ -196,7 +200,7 @@ describe('M1-07 Resolver Runtime Validation', () => {
 describe('M1-08 Resolver Pipeline, Security Boundaries & Forge Definitions', () => {
   it('returns explicit NOT_IMPLEMENTED and never fabricates live success for all nine operations', async () => {
     const definitions = createSunsetProofResolver({
-      identityOptions: { readAppContext: () => null },
+      identityOptions: { readAppContext: () => null, generateRequestId: () => 'server-corr-synthetic' },
       now: () => '2026-12-18T17:00:00.000Z'
     }).getDefinitions();
 
@@ -208,18 +212,18 @@ describe('M1-08 Resolver Pipeline, Security Boundaries & Forge Definitions', () 
             payload: VALID_PAYLOADS[op],
             jobId: 'corr-job-001'
           },
-          context: { cloudId: 'goodfellas-site-id' }
+          context: { cloudId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' }
         },
         {
           principal: { accountId: '712020:member1-test' },
-          installContext: 'ari:cloud:jira::site/goodfellas-site-id',
+          installContext: 'ari:cloud:jira::site/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
           installation: TRUSTED_CONTEXT.installation
         }
       )) as { ok: boolean; error?: { code: string }; meta: { requestId: string } };
 
       expect(response.ok).toBe(false);
       expect(response.error?.code).toBe('NOT_IMPLEMENTED');
-      expect(response.meta.requestId).toBe('corr-job-001');
+      expect(response.meta.requestId).toBe('server-corr-synthetic');
     }
   });
 
@@ -235,10 +239,10 @@ describe('M1-08 Resolver Pipeline, Security Boundaries & Forge Definitions', () 
       {
         call: { functionKey: 'getApiDetails', payload: { apiId: 'payments-v1-legacy' } },
         // Client tries to spoof accountId inside context and payload; @forge/resolver overwrites accountId from backendRuntimePayload
-        context: { accountId: 'spoofed-client-acct', cloudId: 'goodfellas-site-id' }
+        context: { accountId: 'spoofed-client-acct', principal: { accountId: 'spoofed-nested-acct' }, cloudId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' }
       },
       {
-        installContext: 'ari:cloud:jira::site/goodfellas-site-id',
+        installContext: 'ari:cloud:jira::site/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
         installation: TRUSTED_CONTEXT.installation
       }
     )) as { ok: boolean; error?: { code: string }; meta: { requestId: string } };
@@ -248,22 +252,45 @@ describe('M1-08 Resolver Pipeline, Security Boundaries & Forge Definitions', () 
     expect(response.meta.requestId).toBe('server-corr-unauth');
   });
 
-  it('ignores client-supplied payload requestId and uses server correlation ID', async () => {
+  it('rejects forged frontend installation fields through real SDK definitions', async () => {
+    const definitions = createSunsetProofResolver({
+      identityOptions: { readAppContext: () => null, generateRequestId: () => 'server-corr-synthetic' }
+    }).getDefinitions();
+    const response = await definitions({
+      call: { functionKey: 'listApis', payload: {}, jobId: 'untrusted-job' },
+      context: {
+        installation: TRUSTED_CONTEXT.installation,
+        installContext: TRUSTED_CONTEXT.installContext,
+        cloudId: TRUSTED_CONTEXT.cloudId
+      }
+    }, {
+      principal: { accountId: TRUSTED_CONTEXT.accountId }
+      // No backend installation: client installation values must be ignored.
+    });
+    expect(response).toMatchObject({
+      ok: false,
+      error: { code: 'UNAUTHENTICATED', details: { reason: 'MISSING_INSTALLATION' } },
+      meta: { requestId: 'server-corr-synthetic' }
+    });
+  });
+
+  it('rejects client-supplied payload requestId and generates server correlation ID', async () => {
     const response = await executeResolverPipeline(
       'getApiDetails',
       {
-        payload: { apiId: 'payments-v1-legacy' },
+        payload: { apiId: 'payments-v1-legacy', requestId: 'spoofed-request' },
         context: TRUSTED_CONTEXT
       },
       {
-        identityOptions: { readAppContext: () => null },
+        identityOptions: { readAppContext: () => null, generateRequestId: () => 'server-corr-synthetic' },
         now: () => '2026-12-18T17:00:00.000Z'
       }
     );
 
     expect(response.ok).toBe(false);
-    expect(response.meta.requestId).toBe('corr-job-001');
+    expect(response.meta.requestId).toBe('server-corr-synthetic');
     expect(response.meta.timestamp).toBe('2026-12-18T17:00:00.000Z');
+    if (!response.ok) expect(response.error.code).toBe('VALIDATION_ERROR');
   });
 
   it('MOCKED UNIT TEST: enforces authorization before visibility and execution (fail-closed)', async () => {
@@ -310,8 +337,9 @@ describe('M1-08 Resolver Pipeline, Security Boundaries & Forge Definitions', () 
           visible: false,
           error: {
             code: 'CONFLUENCE_NOT_LINKED',
-            message: 'Confluence is not linked on this site.',
-            retryable: false
+            message: 'Private Confluence page 123: Secret Acquisition Roadmap',
+            retryable: false,
+            details: { reason: 'Secret Acquisition Roadmap' }
           }
         };
       },
@@ -327,6 +355,8 @@ describe('M1-08 Resolver Pipeline, Security Boundaries & Forge Definitions', () 
     expect(res.ok).toBe(false);
     if (!res.ok) {
       expect(res.error.code).toBe('CONFLUENCE_NOT_LINKED');
+      expect(JSON.stringify(res.error)).not.toContain('Secret Acquisition Roadmap');
+      expect(JSON.stringify(res.error)).not.toContain('page 123');
     }
     expect(executeOp).not.toHaveBeenCalled();
   });
@@ -375,4 +405,107 @@ describe('M1-08 Resolver Pipeline, Security Boundaries & Forge Definitions', () 
     expect(sanitized.message).not.toContain('ATATT3x');
     expect(sanitized.details).toEqual({ operation: 'getApiDetails' });
   });
+  it('redacts ordinary private metadata in service prose and allowed detail keys', () => {
+    const sanitized = sanitizeApplicationError({
+      code: 'SOURCE_UNAVAILABLE',
+      message: 'Private Jira SEC-199 and Confluence acquisition plan inaccessible',
+      retryable: false,
+      details: {
+        operation: 'seedDemo',
+        reason: 'Secret acquisition plan',
+        field: 'SEC-199',
+        retryAfterSeconds: 12345
+      }
+    }, 'getApiDetails');
+    expect(sanitized).toEqual({
+      code: 'SOURCE_UNAVAILABLE',
+      message: 'Required Jira or Confluence source context is unavailable or inaccessible.',
+      retryable: false,
+      details: { operation: 'getApiDetails' }
+    });
+  });
+
+  it('preserves controlled validation fields, rejects unexpected names, and bounds retry hints', () => {
+    const invalid = sanitizeApplicationError({
+      code: 'VALIDATION_ERROR', message: 'any input', retryable: false,
+      details: { operation: 'listApis', field: 'limit' }
+    }, 'listApis');
+    expect(invalid.details).toEqual({ operation: 'listApis', field: 'limit' });
+    const unexpected = sanitizeApplicationError({
+      code: 'VALIDATION_ERROR', message: 'private-field-identifier', retryable: false,
+      details: { operation: 'listApis', field: 'private-field-identifier' }
+    }, 'listApis');
+    expect(unexpected.details).toEqual({ operation: 'listApis' });
+    expect(unexpected.message).not.toContain('private-field-identifier');
+    for (const retryAfterSeconds of [0, -1, Infinity, 90000, '30']) {
+      expect(sanitizeApplicationError({
+        code: 'RATE_LIMITED', message: 'raw error', retryable: true,
+        details: { retryAfterSeconds }
+      }).details).toBeUndefined();
+    }
+    expect(sanitizeApplicationError({
+      code: 'RATE_LIMITED', message: 'raw error', retryable: true,
+      details: { retryAfterSeconds: 30 }
+    }).details).toEqual({ retryAfterSeconds: 30 });
+  });
+
+  it('does not authorize or execute when the server-backed identity is inconsistent', async () => {
+    const authorizeOperation = vi.fn();
+    const checkSourceVisibility = vi.fn();
+    const executeOperation = vi.fn();
+    const response = await executeResolverPipeline('listApis', {
+      payload: {},
+      context: { ...TRUSTED_CONTEXT, cloudId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' }
+    }, {
+      governance: { authorizeOperation, checkSourceVisibility, executeOperation },
+      identityOptions: { readAppContext: () => null }
+    });
+    expect(response.ok).toBe(false);
+    if (!response.ok) expect(response.error.code).toBe('UNAUTHENTICATED');
+    expect(authorizeOperation).not.toHaveBeenCalled();
+    expect(checkSourceVisibility).not.toHaveBeenCalled();
+    expect(executeOperation).not.toHaveBeenCalled();
+  });
+
+  it('MOCKED UNIT TEST: a successful authorized read runs every stage in order', async () => {
+    const order: string[] = [];
+    const authorizeOperation = vi.fn(async () => {
+      order.push('authorize');
+      return { allowed: true as const, effectiveRole: 'READER' as const };
+    });
+    const checkSourceVisibility = vi.fn(async () => {
+      order.push('visibility');
+      return { visible: true as const };
+    });
+    const data = { items: [], pagination: { nextCursor: null, hasMore: false, returnedCount: 0 } };
+    const executionSpy = vi.fn();
+    const resultByOperation: Partial<ResolverResultMap> = { listApis: data };
+    // The typed lookup keeps this synthetic port constrained to listApis.
+    async function executeOperation<TOp extends ResolverOperation>(
+      auth: AuthenticatedAuthContext, role: GovernanceRole,
+      operation: TOp, payload: PayloadFor<TOp>
+    ): Promise<GovernanceExecutionResult<ResolverResultMap[TOp]>> {
+      const result = resultByOperation[operation];
+      if (!result) throw new Error('Unexpected test operation');
+      order.push('execute');
+      executionSpy(auth, role, operation, payload);
+      return { ok: true, data: result };
+    }
+    const response = await executeResolverPipeline('listApis', {
+      payload: { limit: 20, includeSynthetic: true }, context: TRUSTED_CONTEXT
+    }, {
+      governance: { authorizeOperation, checkSourceVisibility, executeOperation },
+      identityOptions: { readAppContext: () => null, generateRequestId: () => 'server-synthetic' },
+      now: () => '2026-12-18T17:00:00.000Z'
+    });
+    expect(order).toEqual(['authorize', 'visibility', 'execute']);
+    expect(response).toEqual({
+      ok: true, data, meta: { requestId: 'server-synthetic', timestamp: '2026-12-18T17:00:00.000Z' }
+    });
+    expect(executionSpy).toHaveBeenCalledWith(expect.objectContaining({
+      accountId: TRUSTED_CONTEXT.accountId,
+      installationId: '11111111-1111-4111-8111-111111111111'
+    }), 'READER', 'listApis', { limit: 20, includeSynthetic: true });
+  });
+
 });

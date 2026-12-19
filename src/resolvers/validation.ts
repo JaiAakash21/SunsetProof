@@ -120,6 +120,11 @@ const ALLOWED_KEYS: Readonly<Record<ResolverOperation, ReadonlySet<string>>> = {
   ])
 };
 
+/** Only documented field names may be echoed in public validation errors. */
+export function isKnownValidationField(operation: ResolverOperation, field: unknown): field is string {
+  return typeof field === 'string' && (field === 'payload' || ALLOWED_KEYS[operation].has(field));
+}
+
 function validationError(
   operation: ResolverOperation,
   field: string,

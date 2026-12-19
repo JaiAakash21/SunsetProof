@@ -30,7 +30,8 @@ import {
   ResolverGovernancePort,
   UNWIRED_GOVERNANCE_PORT
 } from './dependencies';
-import { validateResolverPayload } from './validation';
+import { isKnownValidationField, validateResolverPayload } from './validation';
+import { RESOLVER_CONTRACTS } from './contracts';
 
 export interface RawForgeResolverRequest {
   payload?: unknown;
@@ -42,14 +43,6 @@ export interface ResolverPipelineDependencies {
   identityOptions?: IdentityExtractionOptions;
   now?: () => string;
 }
-
-const SENSITIVE_TEXT_PATTERNS: readonly RegExp[] = [
-  /inst:[^\s"']+/gi,
-  /ATATT3x[A-Za-z0-9_=-]{10,}/g,
-  /Bearer\s+[A-Za-z0-9._-]+/gi,
-  /ghp_[A-Za-z0-9]{10,}/g,
-  /\bat\s+[^\s]+\s+\([^)]+\)/g
-];
 
 const SAFE_GENERIC_MESSAGES: Readonly<Record<ApplicationErrorCode, string>> = {
   NOT_IMPLEMENTED: 'This operation is not yet implemented.',
@@ -71,74 +64,62 @@ const SAFE_GENERIC_MESSAGES: Readonly<Record<ApplicationErrorCode, string>> = {
   INTERNAL_ERROR: 'An unexpected internal error occurred.'
 };
 
-function sanitizeMessageText(
-  code: ApplicationErrorCode,
-  rawMessage: string
-): string {
-  const trimmed = rawMessage.trim();
-  if (trimmed.length === 0 || trimmed.length > 300 || trimmed.includes('\n')) {
-    return SAFE_GENERIC_MESSAGES[code];
-  }
-  for (const pattern of SENSITIVE_TEXT_PATTERNS) {
-    pattern.lastIndex = 0;
-    if (pattern.test(trimmed)) {
-      return SAFE_GENERIC_MESSAGES[code];
-    }
-  }
-  return trimmed;
-}
+const SAFE_AUTH_REASONS = new Set(['MISSING_PRINCIPAL', 'INVALID_CONTEXT', 'MISSING_INSTALLATION']);
 
-function sanitizeErrorDetails(
-  details: Readonly<Record<string, string | number | boolean>> | undefined
-): Readonly<Record<string, string | number | boolean>> | undefined {
-  if (!details) {
-    return undefined;
-  }
-  const safeKeys = new Set(['operation', 'field', 'reason', 'retryAfterSeconds']);
-  const cleaned: Record<string, string | number | boolean> = {};
-  for (const [key, value] of Object.entries(details)) {
-    if (!safeKeys.has(key)) {
-      continue;
-    }
-    if (
-      typeof value === 'string' &&
-      (value.length > 120 ||
-        SENSITIVE_TEXT_PATTERNS.some((p) => {
-          p.lastIndex = 0;
-          return p.test(value);
-        }))
-    ) {
-      continue;
-    }
-    cleaned[key] = value;
-  }
-  return Object.keys(cleaned).length > 0 ? cleaned : undefined;
+function isKnownOperation(value: unknown): value is ResolverOperation {
+  return typeof value === 'string' && Object.hasOwn(RESOLVER_CONTRACTS, value);
 }
 
 /**
- * Strips stack traces, KVS key structures, tokens, and unexpected metadata
- * from errors before returning them across the Forge bridge boundary.
+ * Never return service-supplied prose: even a short innocent-looking
+ * message can reveal a private source title, issue key, or upstream data.
+ * Both detail keys AND values are allowlisted for the relevant error code.
  */
 export function sanitizeApplicationError(
-  error: ApplicationError
+  error: ApplicationError,
+  operation?: ResolverOperation
 ): ApplicationError {
-  const sanitizedDetails = sanitizeErrorDetails(error.details);
+  const knownCode = typeof error.code === 'string' &&
+    Object.hasOwn(SAFE_GENERIC_MESSAGES, error.code);
+  const code = knownCode ? error.code : 'INTERNAL_ERROR';
+  const source = error.details;
+  const trustedOperation = operation ?? (isKnownOperation(source?.['operation'])
+    ? source['operation'] : undefined);
+  const details: Record<string, string | number | boolean> = {};
+  if (trustedOperation) details['operation'] = trustedOperation;
+
+  if (code === 'VALIDATION_ERROR' && trustedOperation &&
+      isKnownValidationField(trustedOperation, source?.['field'])) {
+    details['field'] = source['field'];
+  }
+  const reason = source?.['reason'];
+  if (code === 'UNAUTHENTICATED' && typeof reason === 'string' &&
+      SAFE_AUTH_REASONS.has(reason)) {
+    details['reason'] = reason;
+  }
+  const retryAfter = source?.['retryAfterSeconds'];
+  if (code === 'RATE_LIMITED' && typeof retryAfter === 'number' &&
+      Number.isSafeInteger(retryAfter) && retryAfter >= 1 && retryAfter <= 3600) {
+    details['retryAfterSeconds'] = retryAfter;
+  }
+
   return {
-    code: error.code,
-    message: sanitizeMessageText(error.code, error.message),
-    retryable: Boolean(error.retryable),
-    ...(sanitizedDetails ? { details: sanitizedDetails } : {})
+    code,
+    message: SAFE_GENERIC_MESSAGES[code],
+    retryable: knownCode && error.retryable === true,
+    ...(Object.keys(details).length ? { details } : {})
   };
 }
 
 function failureResponse<TData>(
   error: ApplicationError,
   requestId: string,
-  timestamp: string
+  timestamp: string,
+  operation: ResolverOperation
 ): ResolverResponse<TData> {
   return {
     ok: false,
-    error: sanitizeApplicationError(error),
+    error: sanitizeApplicationError(error, operation),
     meta: { requestId, timestamp }
   };
 }
@@ -183,14 +164,15 @@ export async function executeResolverPipeline<TOp extends ResolverOperation>(
         details: { operation, reason: auth.reason }
       },
       auth.requestId,
-      timestamp
+      timestamp,
+      operation
     );
   }
 
-  // 2. Runtime payload validation (untusted payload boundary)
+  // 2. Runtime payload validation (untrusted payload boundary)
   const validation = validateResolverPayload(operation, rawRequest.payload);
   if (!validation.valid) {
-    return failureResponse(validation.error, auth.requestId, timestamp);
+    return failureResponse(validation.error, auth.requestId, timestamp, operation);
   }
   const validatedPayload: PayloadFor<TOp> = validation.value;
 
@@ -202,7 +184,7 @@ export async function executeResolverPipeline<TOp extends ResolverOperation>(
       validatedPayload
     );
     if (!authzDecision.allowed) {
-      return failureResponse(authzDecision.error, auth.requestId, timestamp);
+      return failureResponse(authzDecision.error, auth.requestId, timestamp, operation);
     }
 
     // 4. Source-level Jira/Confluence visibility delegation
@@ -212,7 +194,7 @@ export async function executeResolverPipeline<TOp extends ResolverOperation>(
       validatedPayload
     );
     if (!visibilityDecision.visible) {
-      return failureResponse(visibilityDecision.error, auth.requestId, timestamp);
+      return failureResponse(visibilityDecision.error, auth.requestId, timestamp, operation);
     }
 
     // 5. Governance service invocation
@@ -223,7 +205,7 @@ export async function executeResolverPipeline<TOp extends ResolverOperation>(
       validatedPayload
     );
     if (!execution.ok) {
-      return failureResponse(execution.error, auth.requestId, timestamp);
+      return failureResponse(execution.error, auth.requestId, timestamp, operation);
     }
 
     // 6. Typed success response
@@ -238,7 +220,8 @@ export async function executeResolverPipeline<TOp extends ResolverOperation>(
         details: { operation }
       },
       auth.requestId,
-      timestamp
+      timestamp,
+      operation
     );
   }
 }
