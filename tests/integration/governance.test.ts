@@ -7,7 +7,8 @@ import {
   nextResumableSeedSteps,
   requestWithRetry,
   RevisionedGovernanceStore,
-  buildSyntheticPaymentSeedCheckpoints
+  buildSyntheticPaymentSeedCheckpoints,
+  member2AdfFingerprintService
 } from '../../src/services';
 import { checkOperationAuthorization } from '../../src/security';
 
@@ -118,6 +119,58 @@ describe('Atlassian integration governance', () => {
     expect(result.availability).toBe('INACCESSIBLE');
     if (result.availability === 'INACCESSIBLE') {
       expect(result.reasonCode).toBe('RATE_LIMITED');
+    }
+  });
+
+  it('integrates Member 2 fingerprinting for an available Confluence spec', async () => {
+    const adf = {
+      type: 'doc',
+      content: [
+        {
+          type: 'heading',
+          attrs: { level: 2 },
+          content: [{ type: 'text', text: 'Endpoints & Breaking Changes' }]
+        },
+        {
+          type: 'paragraph',
+          content: [{ type: 'text', text: 'GET /payments/v1' }]
+        }
+      ]
+    };
+    const reader = createConfluenceSpecReader(
+      async (_product, url) => {
+        expect(url).toContain('/wiki/api/v2/pages/9001001');
+        expect(url).toContain('body-format=atlas_doc_format');
+        return new Response(
+          JSON.stringify({
+            id: '9001001',
+            title: 'Payments API v1',
+            spaceId: 'PAY',
+            version: {
+              number: 3,
+              createdAt: '2026-12-19T10:00:00.000Z'
+            },
+            _links: {
+              base: 'https://goodfellas.atlassian.net',
+              webui: '/wiki/spaces/PAY/pages/9001001'
+            },
+            body: {
+              atlas_doc_format: { value: JSON.stringify(adf) }
+            }
+          }),
+          { status: 200 }
+        );
+      },
+      member2AdfFingerprintService
+    );
+
+    const result = await reader.fetchSpecPage('9001001');
+    expect(result.availability).toBe('AVAILABLE');
+    if (result.availability === 'AVAILABLE') {
+      expect(result.versionNumber).toBe(3);
+      expect(result.fingerprint.algorithmVersion).toBe('sha256-adf-v1');
+      expect(result.fingerprint.contractHash).toMatch(/^[a-f0-9]{64}$/);
+      expect(result.fingerprint.fullDocumentHash).toMatch(/^[a-f0-9]{64}$/);
     }
   });
 

@@ -33,6 +33,7 @@ import {
 } from '@sunsetproof/contracts';
 import forgeKvs, { WhereConditions } from '@forge/kvs';
 import { asUser, assumeTrustedRoute } from '@forge/api';
+import { fingerprintAdf } from '../engine';
 
 /**
  * Deterministic installation-scoped KVS key builders matching Architecture v1.2.
@@ -134,6 +135,12 @@ export interface DualFingerprintService {
     computedAt: string
   ): SpecFingerprint;
 }
+
+export const member2AdfFingerprintService: DualFingerprintService = {
+  computeSpecFingerprint(adfDocument: unknown, computedAt: string): SpecFingerprint {
+    return fingerprintAdf(adfDocument, computedAt);
+  }
+};
 
 export interface AtlassianRequest {
   (

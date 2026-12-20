@@ -18,6 +18,7 @@ boundaries without contacting a live tenant:
 - Jira enhanced-search pagination and individual issue reads.
 - Jira 404/403 redaction.
 - Confluence 404/429 redaction.
+- Member 2 ADF fingerprint-engine integration for available Confluence specs.
 - bounded 429 retry behavior.
 - same-base create-only revision writes.
 - stale revision rejection.
@@ -35,9 +36,9 @@ and incomplete/missing ticket scenarios.
 
 Live tenant execution has not been claimed by this harness. A tenant run must
 validate `api.asUser()` source permissions, the exact Jira and Confluence
-response shapes, 404/429 handling, the Member 2 fingerprinting adapter, and
-Forge KVS `FAIL_IF_EXISTS` behavior before it is treated as evidence of
-production readiness.
+response shapes, 404/429 handling, real tenant documents with the Member 2
+fingerprinting adapter, and Forge KVS `FAIL_IF_EXISTS` behavior before it is
+treated as evidence of production readiness.
 
 This execution environment currently has no `forge` executable on `PATH`
 (despite a separate caller report that Forge CLI is ready), and no valid test
