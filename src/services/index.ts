@@ -117,6 +117,92 @@ export interface KvsStorageService {
   ): Promise<PaginatedReadResult<AuditEvent>>;
 }
 
+function paginationLimit(request?: PaginationRequest): number {
+  const limit = request?.limit ?? 25;
+  return Math.min(50, Math.max(1, limit));
+}
+
+async function queryKvsPrefix<T>(
+  prefix: string,
+  request?: PaginationRequest
+): Promise<PaginatedReadResult<T>> {
+  const limit = paginationLimit(request);
+  let query = forgeKvs
+    .query()
+    .where('key', WhereConditions.beginsWith(prefix))
+    .limit(limit);
+  if (request?.cursor) {
+    query = query.cursor(request.cursor);
+  }
+  const page = await query.getMany<T>();
+  const items = page.results.map((result) => result.value);
+  const nextCursor = page.nextCursor ?? null;
+  return {
+    items,
+    complete: nextCursor === null,
+    pagination: {
+      nextCursor,
+      hasMore: nextCursor !== null,
+      returnedCount: items.length
+    }
+  };
+}
+
+export function createForgeKvsStorageService(): KvsStorageService {
+  return {
+    async getApi(
+      installationId: InstallationId,
+      apiId: BoundedId
+    ): Promise<ApiRegistry | null> {
+      return (await forgeKvs.get<ApiRegistry>(KvsKeys.api(installationId, apiId))) ?? null;
+    },
+    async listApis(
+      installationId: InstallationId,
+      pagination?: PaginationRequest
+    ): Promise<PaginatedReadResult<ApiRegistry>> {
+      return queryKvsPrefix<ApiRegistry>(
+        KvsKeys.apiPrefix(installationId),
+        pagination
+      );
+    },
+    async listConsumers(
+      installationId: InstallationId,
+      apiId: BoundedId
+    ): Promise<PaginatedReadResult<RegisteredConsumer>> {
+      return queryKvsPrefix<RegisteredConsumer>(
+        KvsKeys.consumerPrefix(installationId, apiId)
+      );
+    },
+    async getLatestEvidence(
+      installationId: InstallationId,
+      apiId: BoundedId,
+      consumerId: BoundedId,
+      latestRevision: number
+    ): Promise<VerificationEvidence | null> {
+      return (
+        (await forgeKvs.get<VerificationEvidence>(
+          KvsKeys.evidence(
+            installationId,
+            apiId,
+            consumerId,
+            latestRevision
+          )
+        )) ?? null
+      );
+    },
+    async listAuditEvents(
+      installationId: InstallationId,
+      apiId: BoundedId,
+      pagination?: PaginationRequest
+    ): Promise<PaginatedReadResult<AuditEvent>> {
+      return queryKvsPrefix<AuditEvent>(
+        KvsKeys.auditPrefix(installationId, apiId),
+        pagination
+      );
+    }
+  };
+}
+
 export interface ConfluenceIntegrationService {
   fetchSpecPage(pageId: ConfluencePageId): Promise<LiveConfluenceSpec>;
 }
@@ -569,6 +655,26 @@ export async function createOnlyRevision<T extends { revision: number }>(
     throw new ConflictRevisionError('Record was created concurrently.');
   }
   return request.value;
+}
+
+export interface AuditAppendResult {
+  appended: boolean;
+  eventId: BoundedId;
+}
+
+export async function appendAuditEventCreateOnly(
+  store: RevisionedGovernanceStore,
+  event: AuditEvent
+): Promise<AuditAppendResult> {
+  const key = KvsKeys.audit(
+    event.installationId,
+    event.apiId,
+    event.eventId
+  );
+  return {
+    appended: await store.createOnly(key, event),
+    eventId: event.eventId
+  };
 }
 
 export interface DemoSeedCheckpointState {

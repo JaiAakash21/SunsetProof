@@ -25,6 +25,7 @@ boundaries without contacting a live tenant:
 - resumable synthetic seeder checkpoint selection.
 - synthetic Payment API seed inventory coverage.
 - unauthorized governance write rejection.
+- create-only audit event append and duplicate event-ID rejection.
 
 The synthetic Payment API scenario and consumer inventory are in
 `tests/fixtures/engine/paymentApiFixtures.ts` and must remain distinguished

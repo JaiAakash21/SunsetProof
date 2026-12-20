@@ -8,9 +8,11 @@ import {
   requestWithRetry,
   RevisionedGovernanceStore,
   buildSyntheticPaymentSeedCheckpoints,
-  member2AdfFingerprintService
+  member2AdfFingerprintService,
+  appendAuditEventCreateOnly
 } from '../../src/services';
 import { checkOperationAuthorization } from '../../src/security';
+import { SCHEMA_VERSION } from '../../src/types';
 
 class MemoryCreateOnlyStore implements RevisionedGovernanceStore {
   private readonly values = new Map<string, unknown>();
@@ -262,5 +264,28 @@ describe('Atlassian integration governance', () => {
       operation: 'registerApi'
     });
     expect(decision.allowed).toBe(false);
+  });
+
+  it('appends audit events without replacing an existing event ID', async () => {
+    const store = new MemoryCreateOnlyStore();
+    const event = {
+      schemaVersion: SCHEMA_VERSION,
+      installationId: 'inst-1',
+      apiId: 'payments-v1',
+      eventId: 'audit-1',
+      requestId: 'request-1',
+      action: 'API_REGISTERED' as const,
+      outcome: 'SUCCEEDED' as const,
+      entityType: 'API' as const,
+      entityId: 'payments-v1',
+      entityRevision: 1,
+      actorAccountId: 'acct-owner',
+      occurredAt: '2026-12-20T10:00:00.000Z',
+      summary: 'Synthetic API registered',
+      isSynthetic: true
+    };
+
+    expect((await appendAuditEventCreateOnly(store, event)).appended).toBe(true);
+    expect((await appendAuditEventCreateOnly(store, event)).appended).toBe(false);
   });
 });
