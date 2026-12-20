@@ -1,26 +1,9 @@
-# Dependencies
 node_modules/
-static/sunsetproof-ui/node_modules/
-
-# Build outputs
-dist/
 build/
-static/sunsetproof-ui/build/
-static/sunsetproof-ui/dist/
-*.tsbuildinfo
-
-# Forge local & environment files
-.env
-.env.*
-!.env.example
-.forge/
-
-# Test & coverage
+dist/
 coverage/
-.vitest/
-
-# Logs & OS artifacts
-*.log
-npm-debug.log*
 .DS_Store
-Thumbs.db
+*.log
+.env*
+!.env.example
+.data/

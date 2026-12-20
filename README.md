@@ -1,43 +1,63 @@
-# SunsetProof
+# SunsetProof — Frontend (`static/sunsetproof-ui`)
 
-**Evidence-Driven API Retirement Intelligence** — *Don't retire an API until you can prove it's safe.*
+Evidence-driven API retirement governance UI built with **React + TypeScript + Vite**, **plain CSS** (no UI library), and **hash-based routing**.
 
-> **Governance Notice:** SunsetProof supports human review only. It never asserts absolute safety to retire an API and never automatically shuts down an API.
+SunsetProof connects Jira migration tickets, Confluence API specifications, and attributable migration evidence. A completed Jira ticket never proves migration evidence is still valid against the latest specification. It never shuts down an API and never claims an API is "safe to retire."
 
-Built by **Team GoodFellas** for **Atlassian Codegeist 2026** (*Apps for Software Teams*).
+## Architecture & Swappable Contracts
 
-## Phase 0 Foundation Status
+- **Single contract import (`@sunsetproof/contracts`)**: Every component and client imports types exclusively from `@sunsetproof/contracts`. Right now `tsconfig.json` and `vite.config.ts` alias `@sunsetproof/contracts` to `src/contracts/index.ts` (matching v1.2.0) so this frontend runs standalone. When placed inside `static/sunsetproof-ui/` in Team GoodFellas' monorepo, simply remove that local alias and resolve `@sunsetproof/contracts` from the workspace package.
+- `src/clients/types.ts` — Shared `SunsetProofClient` interface returning `Result<T>` (`{ ok: true; data }` | `{ ok: false; error: { code, message } }`).
+- `src/clients/mockClient.ts` — In-memory synthetic preview client using real **Web Crypto SHA-256** dual fingerprinting (`contractHash` and `documentHash`), deterministic readiness evaluation, append-only audit events, and simulated role enforcement (`owner`, `viewer`, `none`).
+- `src/clients/forgeClient.ts` — Atlassian Forge Custom UI adapter wired to `@forge/bridge` via a **lazy dynamic import** guarded by `isForgeHostAvailable()` so it never throws outside Atlassian Cloud. Inside Jira/Confluence Cloud (or `forge tunnel`), it auto-detects the host via `view.getContext()` and calls the real backend resolvers without ever falling back to synthetic data.
+- `src/styles/app.css` — Plain CSS enterprise design system with architectural left sidebar rail, hairline KPI ledger band, Tickets-Done vs. Current-Evidence meter, light/dark mode (`prefers-color-scheme`), reduced-motion compliance, WCAG AA contrast, and responsive mobile navigation.
 
-This repository currently contains the **Phase 0 Shared Engineering Foundation** aligned with **SunsetProof — Final Implementation Baseline v1.2**:
-- Frozen single-source TypeScript contracts ([`src/types.ts`](src/types.ts)) shared across backend and Custom UI via `@sunsetproof/contracts`.
-- Pure deterministic engine interface ([`src/engine/index.ts`](src/engine/index.ts)) and 10 synthetic Payment API fixtures ([`tests/fixtures/engine/paymentApiFixtures.ts`](tests/fixtures/engine/paymentApiFixtures.ts)).
-- Explicit `NOT_IMPLEMENTED` Forge resolver scaffolds ([`src/resolvers/index.ts`](src/resolvers/index.ts)) and independent Rovo MCP action contracts ([`src/mcp/index.ts`](src/mcp/index.ts)).
-- Atlassian integration, security boundary, and KVS key builder interfaces ([`src/services/index.ts`](src/services/index.ts), [`src/security/index.ts`](src/security/index.ts)).
-- React + TypeScript Custom UI shell ([`static/sunsetproof-ui/`](static/sunsetproof-ui/)) with synthetic mock preview sharing the exact backend contracts.
+## Routes (Hash-based)
 
-## Quick Commands
+| Route | Screen |
+| --- | --- |
+| `#/` | Dashboard (ledger metrics, Tickets vs. Evidence meter, search/filter, API table) |
+| `#/apis/new` | Register deprecated API form |
+| `#/apis/:id` | API details (Why this status, match/drift SHA-256 comparison, document acknowledgement, consumer table) |
+| `#/apis/:id/consumers/new` | Register consumer form |
+| `#/apis/:id/evidence/:consumerId` | Submit / re-attest migration evidence & revision history |
+| `#/audit` (`?api=ID`) | Audit history (latest 100 events, newest first) |
+| `#/sandbox` | Sandbox setup (idempotent Payment API v1 loader, role simulation, guided walkthrough, contract/note editors, ticket progression, spec availability toggle) |
+
+## Seeded Scenario (`Payment API v1`)
+
+- Replacement: `Payment API v2` · Sunset: `2027-03-31` UTC
+- Consumers:
+  - **Mobile Banking** — Ticket Done, Evidence Current
+  - **Customer Portal** — Ticket Done, Evidence Current
+  - **Merchant Dashboard** — Ticket Done, Evidence Stale (attested against an earlier contract fingerprint)
+  - **Reporting Service** — Ticket In progress, Evidence Missing
+  - **Legacy Automation** — No ticket, Evidence Unknown
+- Initial result: **BLOCKED** (3 of 5 tickets Done, only 2 of 5 consumers with current evidence)
+
+## Running Locally
 
 ```bash
-# Install backend + test dependencies
 npm install
-
-# Install Custom UI dependencies
-npm --prefix static/sunsetproof-ui install
-
-# Validate TypeScript, UI build, unit tests, and secret checks
-npm run validate
-
-# Validate Forge manifest
-npx --no-install forge lint || forge lint
+npm run dev
 ```
 
-## Documentation
+Build for production:
 
-- [AGENTS.md](AGENTS.md) — Mandatory rules for all development agents and contributors
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — System design, frozen stack, KVS concurrency, and MCP separation
-- [docs/CONTRACTS.md](docs/CONTRACTS.md) — Shared contracts, readiness semantics, resolver specs, and fixture outcomes
-- [docs/SECURITY.md](docs/SECURITY.md) — Authorization model, `api.asUser()`, and source visibility boundaries
-- [docs/INSTALLATION.md](docs/INSTALLATION.md) — Forge registration, Jira/Confluence prerequisites, and deployment guide
-- [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) — 4-member ownership, Git branches, and PR workflow
-- [docs/DEMO.md](docs/DEMO.md) — End-to-end Payment API demo script and synthetic fallback instructions
-- [FOUNDATION_REPORT.md](FOUNDATION_REPORT.md) — Phase 0 validation report and teammate onboarding checklist
+```bash
+npm run build
+```
+
+## Connecting to Atlassian Forge
+
+`@forge/bridge` is already installed and wired into `src/clients/forgeClient.ts`, and a starter `manifest.yml` is included at the project root pointing `sunsetproof-ui` to `dist/`.
+
+```bash
+npm run build
+forge register   # once, or paste your existing app ID into manifest.yml
+forge deploy
+forge install --product jira
+forge tunnel     # optional: test Live Forge resolvers locally
+```
+
+Ensure backend resolvers (`sunsetproof:listApis`, `sunsetproof:getApiDetail`, `sunsetproof:registerApi`, `sunsetproof:registerConsumer`, `sunsetproof:submitEvidence`, `sunsetproof:refreshLiveContext`, `sunsetproof:acknowledgeDocumentChange`, `sunsetproof:listAuditEvents`, `sunsetproof:getCurrentIdentity`, `sunsetproof:seedDemoData`) return the shared `Result<T>` shape.

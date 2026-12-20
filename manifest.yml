@@ -1,32 +1,16 @@
 modules:
   jira:globalPage:
-    - key: sunsetproof-global-page
+    - key: sunsetproof-dashboard
       resource: sunsetproof-ui
       resolver:
         function: sunsetproof-resolver
       title: SunsetProof
-      route: sunsetproof
-
   function:
     - key: sunsetproof-resolver
       handler: index.handler
-
 resources:
   - key: sunsetproof-ui
-    path: static/sunsetproof-ui/build
-
-app:
-  id: ari:cloud:ecosystem::app/c9935dcb-4cd3-4f6a-b592-bd2b0c6dfa35
-  runtime:
-    name: nodejs24.x
-    memoryMB: 256
-    architecture: arm64
-  compatibility:
-    jira:
-      required: true
-    confluence:
-      required: false
-
+    path: dist
 permissions:
   scopes:
     - storage:app
@@ -34,3 +18,7 @@ permissions:
     - read:jira-user
     - read:page:confluence
     - read:space:confluence
+app:
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/REPLACE_WITH_YOUR_FORGE_APP_ID

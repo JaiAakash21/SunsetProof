@@ -1,31 +1,36 @@
 {
-  "name": "sunsetproof",
-  "version": "0.1.0",
+  "name": "react-example",
   "private": true,
-  "description": "SunsetProof — Evidence-Driven API Retirement Intelligence for Atlassian Forge (Phase 0 Foundation)",
-  "license": "UNLICENSED",
-  "engines": {
-    "node": ">=24.0.0 <25.0.0"
-  },
+  "version": "0.0.0",
+  "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "build:ui": "npm --prefix static/sunsetproof-ui run build",
-    "typecheck:ui": "npm --prefix static/sunsetproof-ui run typecheck",
-    "test": "vitest run",
-    "test:unit": "vitest run tests/unit",
-    "test:integration": "vitest run tests/integration",
-    "lint:manifest": "forge lint",
-    "check:secrets": "node -e \"const fs=require('fs'),p=require('path');const bad=[/ATATT3x[A-Za-z0-9_=-]{20,}/,/ghp_[A-Za-z0-9]{20,}/,/sk-[A-Za-z0-9]{20,}/,/Bearer\\s+[A-Za-z0-9._-]{20,}/];const skip=new Set(['node_modules','.git','build','dist']);let hits=[];function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){if(skip.has(e.name))continue;const f=path.join(d,e.name);if(e.isDirectory())walk(f);else if(/\\.(ts|tsx|js|jsx|yml|yaml|json|md)$/.test(e.name)){const c=fs.readFileSync(f,'utf8');for(const r of bad)if(r.test(c))hits.push(f);}}}walk('.');if(hits.length){console.error('Potential secret detected:',hits);process.exit(1);}console.log('Secret scan passed: 0 matches.');\"",
-    "validate": "npm run typecheck && npm run typecheck:ui && npm run build:ui && npm run test:unit && npm run check:secrets"
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist",
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@forge/api": "^8.6.1",
-    "@forge/kvs": "^2.1.5",
-    "@forge/resolver": "^2.0.2"
+    "@forge/bridge": "^7.5.1",
+    "@google/genai": "^2.4.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "^6.1.1",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "vite": "^8.3.0"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
-    "typescript": "^5.9.3",
-    "vitest": "^4.0.0"
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "esbuild": "^0.28.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "@types/express": "^4.17.21"
   }
 }
