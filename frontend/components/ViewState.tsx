@@ -3,7 +3,7 @@ import {
   FORGE_RESOLVER_CONTRACTS,
   isForgeHostAvailable,
 } from '../clients/forgeClient';
-import type { AppError } from '@sunsetproof/contracts';
+import type { AppError } from '../contracts/index.ts';
 import {
   BlockedIcon,
   CheckCircleIcon,

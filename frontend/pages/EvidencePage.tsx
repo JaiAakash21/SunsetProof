@@ -14,7 +14,7 @@ import type {
   ConsumerReadinessRow,
   EvidenceOutcome,
   UserIdentity,
-} from '@sunsetproof/contracts';
+} from '../contracts/index.ts';
 import { navigateHash } from '../hooks/useHashRoute';
 import { shortHash } from '../utils/crypto';
 import {

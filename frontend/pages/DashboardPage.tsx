@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { ApiSummary, AppError, ReadinessState } from '@sunsetproof/contracts';
+import type { ApiSummary, AppError, ReadinessState } from '../contracts/index.ts';
 import type { SunsetProofClient } from '../clients/types';
 import { InfoIcon, PlusIcon, SearchIcon } from '../components/Icons';
 import { ChangeKindBadge, ReadinessBadge } from '../components/StatusBadge';

@@ -15,7 +15,7 @@ import {
   ReadinessBadge,
 } from '../components/StatusBadge';
 import { ErrorStatePanel, LoadingPanel } from '../components/ViewState';
-import type { ApiDetail, AppError } from '@sunsetproof/contracts';
+import type { ApiDetail, AppError } from '../contracts/index.ts';
 import { shortHash } from '../utils/crypto';
 import { formatUtcDate, formatUtcDateTime } from '../utils/format';
 

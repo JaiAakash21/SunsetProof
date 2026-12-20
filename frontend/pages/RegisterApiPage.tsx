@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import type { SunsetProofClient } from '../clients/types';
 import { BlockedIcon } from '../components/Icons';
-import type { AppError } from '@sunsetproof/contracts';
+import type { AppError } from '../contracts/index.ts';
 import { navigateHash } from '../hooks/useHashRoute';
 import { isValidHttpsUrl } from '../utils/format';
 

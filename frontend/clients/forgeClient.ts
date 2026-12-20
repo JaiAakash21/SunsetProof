@@ -14,7 +14,7 @@ import type {
   SubmitEvidenceInput,
   SyntheticSpecUpdateInput,
   UserIdentity,
-} from '@sunsetproof/contracts';
+} from '../contracts/index.ts';
 import type { SunsetProofClient } from './types';
 
 export interface ForgeResolverContract {

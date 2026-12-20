@@ -3,7 +3,7 @@ import type {
   EvidenceStatus,
   JiraStatusCategory,
   ReadinessState,
-} from '@sunsetproof/contracts';
+} from '../contracts/index.ts';
 import {
   changeKindLabel,
   evidenceStatusLabel,

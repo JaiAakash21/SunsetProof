@@ -6,7 +6,7 @@ import {
   ErrorStatePanel,
   LoadingPanel,
 } from '../components/ViewState';
-import type { ApiSummary, AppError, AuditEvent } from '@sunsetproof/contracts';
+import type { ApiSummary, AppError, AuditEvent } from '../contracts/index.ts';
 import { navigateHash } from '../hooks/useHashRoute';
 import { formatUtcDateTime } from '../utils/format';
 

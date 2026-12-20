@@ -14,7 +14,7 @@ import type {
   SubmitEvidenceInput,
   SyntheticSpecUpdateInput,
   UserIdentity,
-} from '@sunsetproof/contracts';
+} from '../contracts/index.ts';
 
 /**
  * Shared client interface implemented by both the in-browser synthetic mock

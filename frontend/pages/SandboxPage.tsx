@@ -4,7 +4,7 @@ import type {
   ApiSummary,
   SimulatedRole,
   UserIdentity,
-} from '@sunsetproof/contracts';
+} from '../contracts/index.ts';
 import type { SunsetProofClient } from '../clients/types';
 import {
   BlockedIcon,

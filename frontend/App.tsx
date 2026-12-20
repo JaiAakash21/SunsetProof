@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { AppMode, UserIdentity } from '@sunsetproof/contracts';
+import type { AppMode, UserIdentity } from './contracts/index.ts';
 import {
   ForgeSunsetProofClient,
   isForgeHostAvailable,

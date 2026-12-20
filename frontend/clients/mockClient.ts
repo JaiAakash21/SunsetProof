@@ -21,7 +21,7 @@ import {
   type SubmitEvidenceInput,
   type SyntheticSpecUpdateInput,
   type UserIdentity,
-} from '@sunsetproof/contracts';
+} from '../contracts/index.ts';
 import { computeDualFingerprints, shortHash } from '../utils/crypto';
 import {
   computeDaysRemaining,

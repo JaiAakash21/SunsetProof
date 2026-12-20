@@ -4,7 +4,7 @@ import type {
   EvidenceStatus,
   JiraStatusCategory,
   ReadinessState,
-} from '@sunsetproof/contracts';
+} from '../contracts/index.ts';
 
 export function isValidHttpsUrl(value: string): boolean {
   try {

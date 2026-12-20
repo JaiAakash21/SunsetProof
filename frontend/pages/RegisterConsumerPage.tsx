@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { SunsetProofClient } from '../clients/types';
 import { BlockedIcon, InfoIcon } from '../components/Icons';
 import { ErrorStatePanel, LoadingPanel } from '../components/ViewState';
-import type { ApiDetail, AppError } from '@sunsetproof/contracts';
+import type { ApiDetail, AppError } from '../contracts/index.ts';
 import { navigateHash } from '../hooks/useHashRoute';
 import { isValidJiraTicketKey } from '../utils/format';
 
