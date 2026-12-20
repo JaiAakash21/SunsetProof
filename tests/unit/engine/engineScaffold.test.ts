@@ -55,13 +55,23 @@ describe('SunsetProof Phase 0 Engine & Fixture Scaffold', () => {
     ]);
   });
 
-  it('Phase 0 engine scaffold fails closed as BLOCKED and never asserts absolute safety', () => {
+  it('engine implementation fails closed for fixtures and never asserts absolute safety', () => {
     for (const fixture of PAYMENT_API_FIXTURES) {
       const result = evaluateApiReadiness(fixture.input);
-      expect(result.state).toBe('BLOCKED');
-      expect(result.engineImplementationStatus).toBe(
-        'SCAFFOLD_NOT_IMPLEMENTED'
+      expect(result.state).toBe(fixture.expected.state);
+      expect(result.completenessStatus).toBe(
+        fixture.expected.completenessStatus
       );
+      expect(
+        [...new Set(result.blockers.map((blocker) => blocker.code))].sort(),
+        fixture.id
+      ).toEqual([...fixture.expected.expectedBlockerCodes].sort());
+      expect(result.warnings.map((warning) => warning.code)).toEqual(
+        expect.arrayContaining([
+          ...fixture.expected.expectedWarningCodes
+        ])
+      );
+      expect(result.engineImplementationStatus).toBe('IMPLEMENTED');
       expect(result.safetyDisclaimer).toContain('never asserts absolute safety');
       expect(result.evaluatedAt).toBe(fixture.input.evaluatedAt);
     }
