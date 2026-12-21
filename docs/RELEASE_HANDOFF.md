@@ -1,6 +1,6 @@
 # SunsetProof — integration candidate and release handoff
 
-**Status: local integration validated; live release gates pending.** Team GoodFellas · Codegeist 2026 · Apps for Software Teams. Deadline supplied by the team: 22 Dec 2026 noon PST (23 Dec 2026, 01:30 IST); confirm on Devpost.
+**Status: local integration validated; live release gates pending.** Team GoodFellas · Codegeist 2026 · Apps for Software Teams. The [official Codegeist rules](https://codegeist2026.devpost.com/rules) set the deadline at noon PST on 22 Dec 2026 (01:30 IST on 23 Dec 2026).
 
 ## What was integrated
 
@@ -63,7 +63,7 @@ If a live step fails, fix it before recording the demo or claiming it works. Rec
 - **How we built it:** Forge Node.js 24, TypeScript, Jira global page + React Custom UI, Jira REST v3, Confluence REST v2 ADF, Forge KVS, SHA-256, GitHub Actions and Vitest.
 - **Challenges:** Fail-closed source-level access, stable fingerprint normalization, explicit human attestations and create-only revision records.
 - **What's next:** Live KVS race verification, scalable journal projection, complete permission and non-contributor tests, optional discovery/telemetry/MCP after authentication.
-- **Required live deliverables:** authenticated Forge lint and production deploy; enable unlicensed sharing on Developer Console; actual production installation link tested in a non-contributor Jira + Confluence site; installation and manual synthetic demo steps; public/unlisted playable demo video as required by Devpost (keep under five minutes); final description, screenshots, selected category, team details and source access if required. Check exact Devpost fields and submission rules before publishing. Do not substitute a Vercel demo for the Forge install link.
+- **Required live deliverables:** authenticated Forge lint and production deploy; enable unlicensed sharing on Developer Console; actual production installation link tested in a non-contributor Jira + Confluence site; installation and manual synthetic demo steps; publicly visible YouTube demo video as required by Devpost (keep under five minutes); final description, screenshots, selected category, team details and source access if required. Check exact Devpost fields and submission rules before publishing. Do not substitute a Vercel demo for the Forge install link.
 - **Video storyboard (3–4 minutes):** 0:00 problem and pitch; 0:30 live registry/spec/ticket; 1:00 blocked → Done + attestation → registry complete; 1:45 change contract → stale evidence; 2:30 re-attest + audit trail; 3:10 architecture/permissions, limitations and closing.
 - **Final gate:** Merge reviewed integration PR into develop only after CI and agreed checks; production deployment from reviewed release commit; verify clean-site installation and freeze code; manually submit and confirm Devpost receipt. Keep source private unless the contest requires public source and team approves visibility change.
 

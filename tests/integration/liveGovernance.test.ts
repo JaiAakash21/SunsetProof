@@ -17,7 +17,7 @@ function fixture() {
     async write(rows,guard){if(guards.has(guard))throw new Error('Conflict in mock store'); guards.add(guard);rows.forEach(r=>records.set(r.key,r.value));}
   };
   let version=1,contract='GET /payments/v1',description='Overview one',deny=false;
-  let status='done';
+  let status='done', issueKey='PAY-1', issueId='10001';
   const heading=(text:string)=>({type:'heading',attrs:{level:2},content:[{type:'text',text}]});
   const para=(text:string)=>({type:'paragraph',content:[{type:'text',text}]});
   const request=(who:string):AtlassianRequest=>async (product,path)=>{
@@ -29,7 +29,7 @@ function fixture() {
     if(path.includes('/user?'))return json({accountId:new URL(path,'https://test.atlassian.net').searchParams.get('accountId'),active:true});
     if(path.includes('/issue/')) {
       if(deny||who==='restricted-user')return new Response(null,{status:403});
-      return json({id:'10001',key:'PAY-1',self:'https://api.atlassian.com/ex/jira/test/rest/api/3/issue/10001',fields:{summary:'Synthetic migration',status:{name:status,statusCategory:{key:status}},assignee:{accountId:'owner-user',active:true},updated:'2026-12-21T10:00:00.000Z'}});
+      return json({id:issueId,key:issueKey,self:'https://api.atlassian.com/ex/jira/test/rest/api/3/issue/10001',fields:{summary:'Synthetic migration',status:{name:status,statusCategory:{key:status}},assignee:{accountId:'owner-user',active:true},updated:'2026-12-21T10:00:00.000Z'}});
     }
     throw Error('Unexpected request');
   };
@@ -42,7 +42,8 @@ function fixture() {
   async function setup(){expect((await call('registerApi',registration)).ok).toBe(true);expect((await call('registerConsumer',consumer)).ok).toBe(true);}
   return {call,setup,registration,consumer,evidence,apiId,consumerId,records,
     changeContract:()=>{contract='POST /payments/v2';version++;},changeDocs:()=>{description='Overview two';version++;},
-    deny:()=>{deny=true;},reopen:()=>{status='indeterminate';}};
+    deny:()=>{deny=true;},reopen:()=>{status='indeterminate';},
+    moveIssue:()=>{issueKey='MOVED-1';},returnDifferentIssue:()=>{issueId='90001';}};
 }
 describe('Integrated Forge resolver flow (mocked tenant and atomic store)',()=>{
   it('registers, evaluates, attests, invalidates on contract drift, re-attests, and returns audit history',async()=>{
@@ -64,6 +65,24 @@ describe('Integrated Forge resolver flow (mocked tenant and atomic store)',()=>{
     expect(audit.ok&&audit.data.events.length).toBe(4);
     f.reopen();const reopened=await f.call('getApiReadiness',{apiId:f.apiId});
     expect(reopened.ok&&reopened.data.state).toBe('BLOCKED');
+  });
+  it('requires re-attestation after a Jira key change and keeps the issue ID binding',async()=>{
+    const f=fixture();
+    await f.setup();
+    expect((await f.call('submitEvidence',f.evidence,'owner-user')).ok).toBe(true);
+    f.moveIssue();
+    const moved=await f.call('getApiReadiness',{apiId:f.apiId});
+    expect(moved.ok&&moved.data.state).toBe('BLOCKED');
+    expect(moved.ok&&moved.data.consumerEvaluations[0]?.evidenceStatus).toBe('BINDING_MISMATCH');
+    const rebound=await f.call('submitEvidence',{...f.evidence,expectedConsumerRevision:2},'owner-user');
+    expect(rebound.ok&&rebound.data.consumer.linkedIssueKey).toBe('MOVED-1');
+    expect(rebound.ok&&rebound.data.evidence.linkedIssueKey).toBe('MOVED-1');
+    expect(rebound.ok&&rebound.data.readiness.state).toBe('REGISTRY_COMPLETE');
+    f.returnDifferentIssue();
+    const before=f.records.size;
+    const rejected=await f.call('submitEvidence',{...f.evidence,expectedConsumerRevision:3},'owner-user');
+    expect(rejected.ok).toBe(false);
+    expect(f.records.size).toBe(before);
   });
   it('requires doc-only acknowledgment bound to the current full-document hash',async()=>{
     const f=fixture();await f.setup();expect((await f.call('submitEvidence',f.evidence,'owner-user')).ok).toBe(true);

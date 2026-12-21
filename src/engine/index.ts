@@ -893,6 +893,10 @@ export function evaluateApiReadiness(input: ReadinessInput): ReadinessResult {
       }
     }
 
+    if (consumerBlockers.includes('EVIDENCE_BINDING_MISMATCH')) {
+      evidenceStatus = 'BINDING_MISMATCH';
+    }
+
     const passed =
       consumer.criticality === 'MANDATORY' &&
       consumerBlockers.length === 0 &&

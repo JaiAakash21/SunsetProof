@@ -246,7 +246,7 @@ export function createLiveGovernancePort(factory = runtime): ResolverGovernanceP
             if (p.artifactType==='SYNTHETIC_FIXTURE' && !s.api.isSynthetic) reject('VALIDATION_ERROR');
             const spec=s.spec.availability==='AVAILABLE'?s.spec:reject('SOURCE_UNAVAILABLE');
             const ticket=s.issuesByConsumerId[c.consumerId];
-            if (!ticket || ticket.availability!=='AVAILABLE') return reject('SOURCE_UNAVAILABLE');
+            if (!ticket || ticket.availability!=='AVAILABLE' || ticket.issueId!==c.linkedIssueId) return reject('SOURCE_UNAVAILABLE');
             const account=c.ownerAccountId ?? reject('VALIDATION_ERROR');
             if (!s.ownerDirectoryByAccountId[account]?.active) reject('VALIDATION_ERROR');
             const time=now(); const fp=spec.fingerprint;
@@ -256,7 +256,7 @@ export function createLiveGovernancePort(factory = runtime): ResolverGovernanceP
               artifactType:p.artifactType,artifactUrl:p.artifactUrl,...(p.deploymentRevision!==undefined?{deploymentRevision:p.deploymentRevision}:{}),...(p.notes!==undefined?{notes:p.notes}:{}),
               outcome:p.outcome,attesterAccountId:auth.accountId,attestedAt:time,isSynthetic:s.api.isSynthetic,
               ...(c.latestEvidenceRevision ? {supersedesRevision:c.latestEvidenceRevision}: {})};
-            const updated:RegisteredConsumer={...c,revision:c.revision+1,latestEvidenceRevision:evidence.revision,acknowledgedDocHash:null,
+            const updated:RegisteredConsumer={...c,revision:c.revision+1,linkedIssueKey:ticket.issueKey,latestEvidenceRevision:evidence.revision,acknowledgedDocHash:null,
               updatedAt:time,updatedBy:auth.accountId};
             const event=audit(s.api,'EVIDENCE_SUBMITTED','EVIDENCE',c.consumerId,evidence.revision,fp);
             await advance(c,updated,event,evidence);

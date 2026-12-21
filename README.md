@@ -12,7 +12,7 @@ SunsetProof brings Jira migration tickets, Confluence API specifications, owner 
 
 The four member implementations are integrated using the registered Forge manifest and shared TypeScript contracts. The actual resolver now invokes governance, Jira/Confluence readers, KVS journal storage and the engine. The frontend runs inside Forge by default. Automatic seeding and MCP are not shipped; synthetic demo data is configured manually and explicitly labeled.
 
-The Forge runtime imports the shared contracts through relative paths so the Forge packager can resolve them. The Custom UI pins the patched ProseMirror view dependency transitively through Forge Bridge. Jira ticket links use the tenant base URL reported by Jira.
+The Forge runtime imports the shared contracts through relative paths so the Forge packager can resolve them. The Custom UI pins the patched ProseMirror view dependency transitively through Forge Bridge. Jira ticket links use the tenant base URL reported by Jira. If a ticket moves to a new Jira key, a fresh attestation can update the consumer binding to that key after the server confirms the original issue ID.
 
 See the [release handoff](docs/RELEASE_HANDOFF.md) for development smoke tests, the production checklist and current limitations.
 
