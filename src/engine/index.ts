@@ -22,7 +22,7 @@ import {
   SpecFingerprint,
   isValidDateOnlyUtc,
   isValidIsoUtcTimestamp
-} from '@sunsetproof/contracts';
+} from '../types';
 
 export interface NormalizedAdfDocument {
   normalizedText: string;

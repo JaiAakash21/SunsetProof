@@ -7,7 +7,7 @@ import {
   OwnerDirectoryEntry, ReadinessInput, RegisteredConsumer, ResolverOperation,
   ResolverResultMap, SCHEMA_VERSION, SUNSET_DATE_UTC_POLICY, VerificationEvidence,
   PaginationRequest, PaginationResult
-} from '@sunsetproof/contracts';
+} from '../types';
 import { evaluateApiReadiness } from '../engine';
 import {
   AtlassianRequest, createForgeAtlassianRequest, createJiraIssueTransport,

@@ -30,7 +30,7 @@ import {
   isValidDateOnlyUtc,
   isValidHttpsUrl,
   isValidSha256Hex
-} from '@sunsetproof/contracts';
+} from '../types';
 import type { PayloadFor } from './dependencies';
 
 export type PayloadValidationResult<TPayload> =

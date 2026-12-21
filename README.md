@@ -1,6 +1,6 @@
 # SunsetProof
 
-**Evidence-Driven API Retirement Intelligence** — Don't retire an API until you can prove it's safe.
+**Evidence-Driven API Retirement Intelligence** — Review migration evidence before deciding whether to retire an API.
 
 Built by **Team GoodFellas** for Atlassian Codegeist 2026 · Apps for Software Teams.
 
@@ -12,7 +12,9 @@ SunsetProof brings Jira migration tickets, Confluence API specifications, owner 
 
 The four member implementations are integrated using the registered Forge manifest and shared TypeScript contracts. The actual resolver now invokes governance, Jira/Confluence readers, KVS journal storage and the engine. The frontend runs inside Forge by default. Automatic seeding and MCP are not shipped; synthetic demo data is configured manually and explicitly labeled.
 
-Local validation is not evidence of a real tenant deployment. See [Release handoff](docs/RELEASE_HANDOFF.md) for the exact release gates and limitations.
+The Forge runtime imports the shared contracts through relative paths so the Forge packager can resolve them. The Custom UI pins the patched ProseMirror view dependency transitively through Forge Bridge.
+
+See the [release handoff](docs/RELEASE_HANDOFF.md) for development smoke tests, the production checklist and current limitations.
 
 ## Build
 
