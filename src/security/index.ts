@@ -114,14 +114,41 @@ export function checkOperationAuthorization(
     };
   }
 
-  return {
-    allowed: false,
-    error: {
-      code: 'NOT_IMPLEMENTED',
-      message: `Authorization enforcement for '${request.operation}' is pending Member 3 implementation.`,
-      retryable: false
-    }
-  };
+  const readOperations: readonly ResolverOperation[] = [
+    'listApis',
+    'getApiDetails',
+    'getApiReadiness',
+    'getAuditHistory'
+  ];
+  if (readOperations.includes(request.operation)) {
+    return { allowed: true, effectiveRole: request.auth.role };
+  }
+
+  const isAdministrator =
+    request.auth.role === 'ADMIN' || request.isSiteAdmin === true;
+  const isApiManager =
+    request.auth.role === 'API_OWNER' ||
+    request.auth.role === 'API_MAINTAINER';
+  const writeAllowed =
+    isAdministrator ||
+    (isApiManager &&
+      (request.operation === 'registerConsumer' ||
+        request.operation === 'submitEvidence' ||
+        request.operation === 'acknowledgeDocChange')) ||
+    (isApiManager && request.operation === 'registerApi');
+
+  if (!writeAllowed) {
+    return {
+      allowed: false,
+      error: {
+        code: 'FORBIDDEN',
+        message: `Principal is not authorized for '${request.operation}'.`,
+        retryable: false
+      }
+    };
+  }
+
+  return { allowed: true, effectiveRole: request.auth.role };
 }
 
 export function createRedactedInaccessibleSpec(

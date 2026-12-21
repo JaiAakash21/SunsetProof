@@ -83,7 +83,8 @@ const ALLOWED_KEYS: Readonly<Record<ResolverOperation, ReadonlySet<string>>> = {
     'lifecycleStatus',
     'specPageId',
     'sunsetDate',
-    'maintainerAccountIds'
+    'maintainerAccountIds',
+    'syntheticDemo'
   ]),
   registerConsumer: new Set([
     'apiId',
@@ -419,6 +420,9 @@ function validateRegisterApi(
     maintainerAccountIds = normalized;
   }
 
+  const syntheticDemo = rawPayload['syntheticDemo'];
+  if (syntheticDemo !== undefined && typeof syntheticDemo !== 'boolean') return validationError('registerApi','syntheticDemo','syntheticDemo must be boolean.');
+
   return {
     valid: true,
     value: {
@@ -429,7 +433,8 @@ function validateRegisterApi(
       sunsetDate,
       ...(description !== undefined ? { description } : {}),
       ...(lifecycleStatus !== undefined ? { lifecycleStatus } : {}),
-      ...(maintainerAccountIds !== undefined ? { maintainerAccountIds } : {})
+      ...(maintainerAccountIds !== undefined ? { maintainerAccountIds } : {}),
+      ...(syntheticDemo !== undefined ? { syntheticDemo } : {})
     }
   };
 }

@@ -10,6 +10,7 @@
  */
 
 import Resolver from '@forge/resolver';
+import { createLiveGovernancePort } from './governance';
 import { ResolverOperation } from '@sunsetproof/contracts';
 import {
   ResolverPipelineDependencies,
@@ -29,7 +30,8 @@ const RESOLVER_OPERATIONS: readonly ResolverOperation[] = [
 ];
 
 export function createSunsetProofResolver(
-  deps: Partial<ResolverPipelineDependencies> = {}
+  deps: Partial<ResolverPipelineDependencies> = {},
+  live = false
 ): Resolver {
   const resolver = new Resolver();
 
@@ -38,7 +40,7 @@ export function createSunsetProofResolver(
       executeResolverPipeline(
         operation,
         { payload: req.payload, context: req.context },
-        deps
+        live ? { ...deps, governance: createLiveGovernancePort() } : deps
       )
     );
   }
@@ -46,4 +48,4 @@ export function createSunsetProofResolver(
   return resolver;
 }
 
-export const handler = createSunsetProofResolver().getDefinitions();
+export const handler = createSunsetProofResolver({}, true).getDefinitions();

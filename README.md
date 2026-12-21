@@ -1,43 +1,33 @@
 # SunsetProof
 
-**Evidence-Driven API Retirement Intelligence** — *Don't retire an API until you can prove it's safe.*
+**Evidence-Driven API Retirement Intelligence** — Don't retire an API until you can prove it's safe.
 
-> **Governance Notice:** SunsetProof supports human review only. It never asserts absolute safety to retire an API and never automatically shuts down an API.
+Built by **Team GoodFellas** for Atlassian Codegeist 2026 · Apps for Software Teams.
 
-Built by **Team GoodFellas** for **Atlassian Codegeist 2026** (*Apps for Software Teams*).
+SunsetProof brings Jira migration tickets, Confluence API specifications, owner attestations and evidence revisions together in a Forge-hosted Jira global page. A deterministic dual SHA-256 fingerprint detects changes to the contract separately from broader documentation changes. Readiness is recalculated from the caller's live authorized sources, not just previous checkboxes or a ticket's status.
 
-## Phase 0 Foundation Status
+**Supports human review only.** The MVP reports BLOCKED or REGISTRY COMPLETE; it never asserts absolute retirement safety, auto-retires an API, or independently verifies an external artifact. Manual registry only; discovery and telemetry are not evaluated.
 
-This repository currently contains the **Phase 0 Shared Engineering Foundation** aligned with **SunsetProof — Final Implementation Baseline v1.2**:
-- Frozen single-source TypeScript contracts ([`src/types.ts`](src/types.ts)) shared across backend and Custom UI via `@sunsetproof/contracts`.
-- Pure deterministic engine interface ([`src/engine/index.ts`](src/engine/index.ts)) and 10 synthetic Payment API fixtures ([`tests/fixtures/engine/paymentApiFixtures.ts`](tests/fixtures/engine/paymentApiFixtures.ts)).
-- Explicit `NOT_IMPLEMENTED` Forge resolver scaffolds ([`src/resolvers/index.ts`](src/resolvers/index.ts)) and independent Rovo MCP action contracts ([`src/mcp/index.ts`](src/mcp/index.ts)).
-- Atlassian integration, security boundary, and KVS key builder interfaces ([`src/services/index.ts`](src/services/index.ts), [`src/security/index.ts`](src/security/index.ts)).
-- React + TypeScript Custom UI shell ([`static/sunsetproof-ui/`](static/sunsetproof-ui/)) with synthetic mock preview sharing the exact backend contracts.
+## Integration candidate
 
-## Quick Commands
+The four member implementations are integrated using the registered Forge manifest and shared TypeScript contracts. The actual resolver now invokes governance, Jira/Confluence readers, KVS journal storage and the engine. The frontend runs inside Forge by default. Automatic seeding and MCP are not shipped; synthetic demo data is configured manually and explicitly labeled.
+
+Local validation is not evidence of a real tenant deployment. See [Release handoff](docs/RELEASE_HANDOFF.md) for the exact release gates and limitations.
+
+## Build
+
+Requires Node.js 24 and Forge CLI authenticated with a contributor account.
 
 ```bash
-# Install backend + test dependencies
-npm install
-
-# Install Custom UI dependencies
-npm --prefix static/sunsetproof-ui install
-
-# Validate TypeScript, UI build, unit tests, and secret checks
+npm ci
+npm --prefix static/sunsetproof-ui ci
 npm run validate
-
-# Validate Forge manifest
-npx --no-install forge lint || forge lint
+forge lint --non-interactive
 ```
 
-## Documentation
-
-- [AGENTS.md](AGENTS.md) — Mandatory rules for all development agents and contributors
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — System design, frozen stack, KVS concurrency, and MCP separation
-- [docs/CONTRACTS.md](docs/CONTRACTS.md) — Shared contracts, readiness semantics, resolver specs, and fixture outcomes
-- [docs/SECURITY.md](docs/SECURITY.md) — Authorization model, `api.asUser()`, and source visibility boundaries
-- [docs/INSTALLATION.md](docs/INSTALLATION.md) — Forge registration, Jira/Confluence prerequisites, and deployment guide
-- [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) — 4-member ownership, Git branches, and PR workflow
-- [docs/DEMO.md](docs/DEMO.md) — End-to-end Payment API demo script and synthetic fallback instructions
-- [FOUNDATION_REPORT.md](FOUNDATION_REPORT.md) — Phase 0 validation report and teammate onboarding checklist
+- [Release handoff, manual demo and submission checklist](docs/RELEASE_HANDOFF.md)
+- [Architecture](docs/ARCHITECTURE.md) and [shared contracts](docs/CONTRACTS.md)
+- [Approved baseline v1.2](docs/SunsetProof_Baseline_v1.2.md)
+- [Installation](docs/INSTALLATION.md)
+- [Security](docs/SECURITY.md)
+- [Team workflow](docs/TEAM_WORKFLOW.md)

@@ -2,6 +2,8 @@
 
 All shared TypeScript contracts live in [`src/types.ts`](../src/types.ts) and are imported by both backend and frontend via `@sunsetproof/contracts`.
 
+> Integration update: registerApi accepts optional boolean syntheticDemo (administrator-supplied label, inherited by consumers/evidence). getApiDetails can return caller-verified live issues and latest evidence. See [release handoff](RELEASE_HANDOFF.md).
+
 ## 1. Core Shared Types (18 Required Contracts)
 
 1. `ApiRegistry` — Registered API metadata, `specPageId`, `sunsetDate` (`YYYY-MM-DD`), `sunsetDatePolicy` (`END_OF_DAY_UTC_INCLUSIVE`), `revision`, `isSynthetic`.
