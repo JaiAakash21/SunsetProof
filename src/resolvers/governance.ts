@@ -144,7 +144,7 @@ export function createLiveGovernancePort(factory = runtime): ResolverGovernanceP
           return spec;
         };
         const readIssue = async (key: string): Promise<AvailableIssue> => {
-          const issue = await createJiraIssueTransport(request).fetchIssue(key);
+          const issue = await createJiraIssueTransport(request,{},siteBase).fetchIssue(key);
           if (issue.availability !== 'AVAILABLE') return reject('SOURCE_UNAVAILABLE');
           return issue;
         };

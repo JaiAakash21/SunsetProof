@@ -376,7 +376,8 @@ interface JiraIssueJson {
 
 export function createJiraIssueTransport(
   request: AtlassianRequest,
-  retry: RetryOptions = {}
+  retry: RetryOptions = {},
+  siteBase?: string
 ): JiraIssueTransport {
   const checkedAt = (): string => new Date().toISOString();
 
@@ -417,7 +418,7 @@ export function createJiraIssueTransport(
       assigneeActive:
         typeof assignee?.active === 'boolean' ? assignee.active : null,
       updatedAt: issue.fields.updated,
-      webUrl: new URL(`/browse/${encodeURIComponent(issue.key)}`, issue.self).toString() as HttpsUrl
+      webUrl: new URL(`/browse/${encodeURIComponent(issue.key)}`, siteBase ?? issue.self).toString() as HttpsUrl
     };
   };
 

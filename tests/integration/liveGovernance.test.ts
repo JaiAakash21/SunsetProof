@@ -29,7 +29,7 @@ function fixture() {
     if(path.includes('/user?'))return json({accountId:new URL(path,'https://test.atlassian.net').searchParams.get('accountId'),active:true});
     if(path.includes('/issue/')) {
       if(deny||who==='restricted-user')return new Response(null,{status:403});
-      return json({id:'10001',key:'PAY-1',self:'https://test.atlassian.net/rest/api/3/issue/10001',fields:{summary:'Synthetic migration',status:{name:status,statusCategory:{key:status}},assignee:{accountId:'owner-user',active:true},updated:'2026-12-21T10:00:00.000Z'}});
+      return json({id:'10001',key:'PAY-1',self:'https://api.atlassian.com/ex/jira/test/rest/api/3/issue/10001',fields:{summary:'Synthetic migration',status:{name:status,statusCategory:{key:status}},assignee:{accountId:'owner-user',active:true},updated:'2026-12-21T10:00:00.000Z'}});
     }
     throw Error('Unexpected request');
   };
@@ -49,6 +49,8 @@ describe('Integrated Forge resolver flow (mocked tenant and atomic store)',()=>{
     const f=fixture();await f.setup();
     const before=await f.call('getApiReadiness',{apiId:f.apiId});
     expect(before.ok&&before.data.state).toBe('BLOCKED');
+    const details=await f.call('getApiDetails',{apiId:f.apiId});
+    expect(details.ok&&details.data.issuesByConsumerId?.[f.consumerId]).toMatchObject({webUrl:'https://test.atlassian.net/browse/PAY-1'});
     const attested=await f.call('submitEvidence',f.evidence,'owner-user');
     expect(attested.ok&&attested.data.evidence.attesterAccountId).toBe('owner-user');
     expect(attested.ok&&attested.data.readiness.state).toBe('REGISTRY_COMPLETE');
