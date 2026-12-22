@@ -49,10 +49,12 @@ Core read and storage scopes in [`manifest.yml`](../manifest.yml):
 
 **Write scopes rule:** Per Baseline v1.2, write scopes (`write:jira-work`, `write:page:confluence`, etc.) MUST only be added once the corresponding seeder/transition operations are implemented and tested by Member 3.
 
-## 5. Production Distribution Checklist (Before Dec 22 Submission)
+## 5. Production Deployment & Judge Distribution
 
-1. Deploy cleanly to production (`forge deploy -e production`).
-2. Enable **Sharing** outside organization in the Atlassian Developer Console (unlicensed app).
-3. Verify installation on a clean non-contributor test site with both Jira and Confluence linked (or document site limitation if unavailable).
-4. Verify missing-Confluence detection produces a clear `CONFLUENCE_NOT_LINKED` / `SPEC_INACCESSIBLE` state rather than silent failure.
-5. Keep MCP/Rovo optional: core Jira Global Page flows must work even if Rovo MCP is disabled or unauthenticated.
+- **Production Deployment Status:** Deployed version `2.0.0` (Major Version `2`, `2026-12-22T07:25:53.522Z`) via `forge deploy -e production --non-interactive` with `forge lint --non-interactive` reporting zero issues.
+- **External Sharing (Judge Installation URL):**
+  1. Sign in to the Atlassian Developer Console and open [Distribution Settings](https://developer.atlassian.com/console/myapps/c9935dcb-4cd3-4f6a-b592-bd2b0c6dfa35/manage/distribution).
+  2. Switch distribution status from **Not sharing** to **Sharing** (outside organization, unlicensed app) and complete required app details (vendor/team name, support URL, privacy policy URL, personal data declaration).
+  3. Copy the generated Judge Installation URL and add it to `README.md`, `SunsetProof_Devpost_Draft.md`, and the Devpost submission form.
+  4. Verify installation on a separate clean Jira + Confluence Cloud site (if available), confirming **Apps → SunsetProof** loads and missing-Confluence detection fails closed cleanly.
+  5. Keep MCP/Rovo excluded: SunsetProof has no MCP/Rovo dependency.

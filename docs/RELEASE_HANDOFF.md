@@ -1,6 +1,6 @@
 # SunsetProof — integration candidate and release handoff
 
-**Status: local integration validated; live release gates pending.** Team GoodFellas · Codegeist 2026 · Apps for Software Teams. The [official Codegeist rules](https://codegeist2026.devpost.com/rules) set the deadline at noon PST on 22 Dec 2026 (01:30 IST on 23 Dec 2026).
+**Status: PR #6 merged to `develop`; production `2.0.0` deployed (`2026-12-22T07:25:53.522Z`); Developer Console sharing, live permission test, clean-site install test, and video recording pending Atlassian login.** Team GoodFellas · Codegeist 2026 · Apps for Software Teams. The [official Codegeist rules](https://codegeist2026.devpost.com/rules) set the deadline at noon PST on 22 Dec 2026 (01:30 IST on 23 Dec 2026).
 
 ## What was integrated
 
