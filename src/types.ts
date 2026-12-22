@@ -580,6 +580,9 @@ export interface GetApiDetailsData {
   consumers: readonly RegisteredConsumer[];
   consumersComplete: boolean;
   readiness: ReadinessResult;
+  /** Caller-visible live issues and latest immutable evidence only. */
+  issuesByConsumerId?: Readonly<Record<string, LiveJiraIssue>>;
+  latestEvidenceByConsumerId?: Readonly<Record<string, VerificationEvidence | null>>;
 }
 
 export interface RegisterApiPayload {
@@ -591,6 +594,8 @@ export interface RegisterApiPayload {
   specPageId: ConfluencePageId;
   sunsetDate: DateOnlyUtc;
   maintainerAccountIds?: readonly AtlassianAccountId[];
+  /** Administrator explicitly labels manually configured sandbox data. */
+  syntheticDemo?: boolean;
 }
 
 export interface RegisterApiData {

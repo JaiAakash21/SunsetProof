@@ -2,7 +2,7 @@
   "name": "sunsetproof",
   "version": "0.1.0",
   "private": true,
-  "description": "SunsetProof — Evidence-Driven API Retirement Intelligence for Atlassian Forge (Phase 0 Foundation)",
+  "description": "SunsetProof \u2014 Evidence-Driven API Retirement Intelligence for Atlassian Forge (Phase 0 Foundation)",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=24.0.0 <25.0.0"
@@ -16,7 +16,7 @@
     "test:integration": "vitest run tests/integration",
     "lint:manifest": "forge lint",
     "check:secrets": "node -e \"const fs=require('fs'),p=require('path');const bad=[/ATATT3x[A-Za-z0-9_=-]{20,}/,/ghp_[A-Za-z0-9]{20,}/,/sk-[A-Za-z0-9]{20,}/,/Bearer\\s+[A-Za-z0-9._-]{20,}/];const skip=new Set(['node_modules','.git','build','dist']);let hits=[];function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){if(skip.has(e.name))continue;const f=path.join(d,e.name);if(e.isDirectory())walk(f);else if(/\\.(ts|tsx|js|jsx|yml|yaml|json|md)$/.test(e.name)){const c=fs.readFileSync(f,'utf8');for(const r of bad)if(r.test(c))hits.push(f);}}}walk('.');if(hits.length){console.error('Potential secret detected:',hits);process.exit(1);}console.log('Secret scan passed: 0 matches.');\"",
-    "validate": "npm run typecheck && npm run typecheck:ui && npm run build:ui && npm run test:unit && npm run check:secrets"
+    "validate": "npm run typecheck && npm run typecheck:ui && npm run build:ui && npm run test:unit && npm run test:integration && npm run check:secrets"
   },
   "dependencies": {
     "@forge/api": "^8.6.1",

@@ -3,17 +3,24 @@ name: SunsetProof CI
 on:
   pull_request:
     branches:
-      - main
       - develop
+      - main
   push:
     branches:
-      - main
       - develop
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
-    name: Typecheck, Build, Unit Tests & Secret Scan
+    name: Typecheck, Build, Unit and Integration Tests & Secret Scan
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -28,23 +35,17 @@ jobs:
             package-lock.json
             static/sunsetproof-ui/package-lock.json
 
-      - name: Install root dependencies
+      - name: Install root dependencies (lockfile)
         run: npm ci
 
-      - name: Install Custom UI dependencies
+      - name: Install Custom UI dependencies (lockfile)
         run: npm --prefix static/sunsetproof-ui ci
 
-      - name: Root TypeScript check
-        run: npm run typecheck
+      - name: Run full validation suite
+        run: npm run validate
 
-      - name: Custom UI TypeScript check
-        run: npm run typecheck:ui
-
-      - name: Build Custom UI bundle
-        run: npm run build:ui
-
-      - name: Run unit test suite
-        run: npm run test:unit
-
-      - name: Run secret exposure check
-        run: npm run check:secrets
+      # Forge CLI `forge lint` calls Atlassian platform APIs using the registered
+      # `app.id` and cannot run reliably in CI without Atlassian credentials.
+      # To enable Forge lint in CI, configure `FORGE_EMAIL` and `FORGE_API_TOKEN`
+      # as encrypted repository secrets; local `forge lint --non-interactive`
+      # remains a mandatory release gate before merging to `main` or deploying.

@@ -16,10 +16,9 @@ import {
   ResolverResultMap
 } from '@sunsetproof/contracts';
 
-type PayloadFor<TOp extends ResolverOperation> = Extract<
-  ResolverRequest,
-  { operation: TOp }
->['payload'];
+export type PayloadFor<TOp extends ResolverOperation> = {
+  [K in ResolverOperation]: Extract<ResolverRequest, {operation: K}>['payload']
+}[TOp];
 
 interface WrappedInvokeResponse<T> {
   body: T;

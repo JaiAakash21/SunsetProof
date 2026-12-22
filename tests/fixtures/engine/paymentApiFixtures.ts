@@ -302,7 +302,7 @@ function buildAllCurrentEvidence(): Readonly<
 export function buildAllGreenReadinessInput(): ReadinessInput {
   return {
     evaluatedAt: SYNTHETIC_EVALUATED_AT,
-    api: SYNTHETIC_API_PAYMENT_V1,
+    api: { ...SYNTHETIC_API_PAYMENT_V1 },
     spec: buildSpecV1(),
     consumers: buildFiveConsumers(),
     consumersComplete: true,

@@ -6,6 +6,12 @@
 - Any client-supplied `accountId`, `role`, or `attesterAccountId` field is rejected or ignored by contract design.
 - [`buildFailClosedAuthContext`](../src/security/index.ts) fails closed (`authenticated: false`) whenever principal, installation, or site context is missing.
 
+### Custom UI resolver boundary (Member 1 Phase 1.1)
+
+- The locked `@forge/resolver` package replaces `accountId`, `installation` and `installContext` using backend runtime input. Only these injected fields and `getAppContext()` may establish caller/tenant identity. Frontend `cloudId` is only a consistency check; nested principals, incoming job IDs and role hints are not trusted. Installation and site IDs are canonical UUIDs; inconsistent or malformed identifiers fail closed.
+- Correlation uses the Forge invocation ID or a server-generated UUID. Every top-level resolver failure returns controlled code-specific prose and only allowlisted detail values; unrecognized error codes map to `INTERNAL_ERROR`. The service must independently check source visibility for every list item and sanitize any nested status/error data or checkpoint messages in successful result models.
+- Real Jira/Confluence permission isolation and current-tenant identity extraction remain live integration gates, not claims of the mocked unit tests.
+
 ## 2. Role & Governance Matrix
 
 | Operation | Required Authorization |

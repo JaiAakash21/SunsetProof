@@ -2,6 +2,8 @@
 
 > **Important:** SunsetProof is an independent Forge application. Do **not** overwrite, repurpose, or uninstall `codegeist-forge-lab`.
 
+> For the integrated candidate, follow the [release handoff](RELEASE_HANDOFF.md) and the manual synthetic demo.
+
 ## 1. Prerequisites
 
 - Node.js **24.x** (Forge runtime `nodejs24.x`)
