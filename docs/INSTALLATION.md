@@ -51,10 +51,11 @@ Core read and storage scopes in [`manifest.yml`](../manifest.yml):
 
 ## 5. Production Deployment & Judge Distribution
 
-- **Production Deployment Status:** Deployed version `2.0.0` (Major Version `2`, `2026-12-22T07:25:53.522Z`) via `forge deploy -e production --non-interactive` with `forge lint --non-interactive` reporting zero issues.
-- **External Sharing (Judge Installation URL):**
-  1. Sign in to the Atlassian Developer Console and open [Distribution Settings](https://developer.atlassian.com/console/myapps/c9935dcb-4cd3-4f6a-b592-bd2b0c6dfa35/manage/distribution).
-  2. Switch distribution status from **Not sharing** to **Sharing** (outside organization, unlicensed app) and complete required app details (vendor/team name, support URL, privacy policy URL, personal data declaration).
-  3. Copy the generated Judge Installation URL and add it to `README.md`, `SunsetProof_Devpost_Draft.md`, and the Devpost submission form.
-  4. Verify installation on a separate clean Jira + Confluence Cloud site (if available), confirming **Apps → SunsetProof** loads and missing-Confluence detection fails closed cleanly.
-  5. Keep MCP/Rovo excluded: SunsetProof has no MCP/Rovo dependency.
+- **Production Deployment Status:** Deployed version `2.0.0` (Major Version `2`, `2026-12-22T07:25:53.522Z`) via `forge deploy -e production --non-interactive` with `forge lint --non-interactive` reporting zero issues. Installed on `goodfellas-codegeist.atlassian.net` (`99b0eb00-f256-441d-a487-58fa4291aa24`, Jira required + Confluence connected, Version `2`, `Up-to-date`).
+- **External Sharing (`Sharing with anyone`):** Enabled in Atlassian Developer Console (`GoodFellas`, support `keshvajaiaakash@gmail.com`, stores personal data: `Yes`, unlicensed app, Jira + Confluence).
+- **Privacy Policy (Public HTTPS):** https://gist.github.com/JaiAakash21/f01a5e8fcde3e04638ac0fbed63596df (repository copy in [PRIVACY.md](PRIVACY.md)).
+- **Verified Judge Installation URL (`HTTP 200 OK`):**
+  ```text
+  https://developer.atlassian.com/console/install/c9935dcb-4cd3-4f6a-b592-bd2b0c6dfa35?signature=AYABeGd%2B9kudlzhbZhh%2FmhMkl0gAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBJzke4ebCMwiaqY2dnT3boAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJFzOQpJ9qS116Ks2QIBEIA738xx7KirbMtVflt0ujrTJVOFUINEL%2BXolatc8GupxH4S%2FNO15w%2BJrta8U3BkHat1JrGVNWEaNveMCu8AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEWwuqi6vQRtCuQqAqqtOZzAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMjOZ4rxJfPfV7U0owAgEQgDsrzl8WHLn3cGHAMtW0wPQqnIypOAbjtwDL1glWvQH4VrUXTQ%2BjI%2FaxCZtLM462%2BdEbMgwsdlG1pv4TNAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEASqMCXEG7Pg%2FDfThEb0IM04AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwxl9xp23yMX5XzQ4cCARCAO4dQ3qREKF7TVTTZmmNVoBjON35Ds1J5KrLECNVJolV30TPt4pZI0Y7IEbCgV7QWvYfm%2BU%2FblFOsEslCAgAAAAAMAAAQAAAAAAAAAAAAAAAAAPgMKT%2Bd88GQC0IRhjRBEKb%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIDzV3XoTaRilcDYvMe%2F8dSFYp6zESjngnSpnoiY%2Fr1RW8RCytyog5S%2FsKtZhvqlC83tEuZgDkx56wKzl96kqh57d0%3D&product=jira&product=confluence
+  ```
+- **MCP/Rovo:** Excluded; SunsetProof has no MCP/Rovo dependency.

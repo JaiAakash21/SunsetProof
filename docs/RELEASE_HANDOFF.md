@@ -1,6 +1,6 @@
 # SunsetProof — integration candidate and release handoff
 
-**Status: PR #6 merged to `develop`; production `2.0.0` deployed (`2026-12-22T07:25:53.522Z`); Developer Console sharing, live permission test, clean-site install test, and video recording pending Atlassian login.** Team GoodFellas · Codegeist 2026 · Apps for Software Teams. The [official Codegeist rules](https://codegeist2026.devpost.com/rules) set the deadline at noon PST on 22 Dec 2026 (01:30 IST on 23 Dec 2026).
+**Status: PR #6 merged to `develop` & `main`; production `2.0.0` deployed (`2026-12-22T07:25:53.522Z`) and installed on `goodfellas-codegeist.atlassian.net` (`Jira` + `Confluence`); external sharing enabled (`Sharing with anyone`) with verified Judge Installation URL and public Privacy Policy Gist; Devpost form submission, `< 5 min` demo video upload, non-admin permission test, and clean-site install check remain.** Team GoodFellas · Codegeist 2026 · Apps for Software Teams. The [official Codegeist rules](https://codegeist2026.devpost.com/rules) set the deadline at noon PST on 22 Dec 2026 (01:30 IST on 23 Dec 2026).
 
 ## What was integrated
 

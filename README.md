@@ -12,11 +12,14 @@ SunsetProof brings Jira migration tickets, Confluence API specifications, owner 
 
 - **Forge App ID:** `ari:cloud:ecosystem::app/c9935dcb-4cd3-4f6a-b592-bd2b0c6dfa35` (separate from `codegeist-forge-lab`)
 - **Production Deployment:** Version `2.0.0` (Major Version `2`, deployed `2026-12-22T07:25:53.522Z`, `Runs on Atlassian` eligible)
-- **Judge Installation URL:** *Pending external sharing activation in Atlassian Developer Console (`https://developer.atlassian.com/console/myapps/c9935dcb-4cd3-4f6a-b592-bd2b0c6dfa35/manage/distribution`)*
+- **External Sharing:** Enabled (`Sharing with anyone`, unlicensed Forge app for Jira + Confluence)
+- **Privacy Policy:** https://gist.github.com/JaiAakash21/f01a5e8fcde3e04638ac0fbed63596df (source copy in [docs/PRIVACY.md](docs/PRIVACY.md))
+- **Judge Installation URL (Jira + Confluence):**
+  https://developer.atlassian.com/console/install/c9935dcb-4cd3-4f6a-b592-bd2b0c6dfa35?signature=AYABeGd%2B9kudlzhbZhh%2FmhMkl0gAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBJzke4ebCMwiaqY2dnT3boAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJFzOQpJ9qS116Ks2QIBEIA738xx7KirbMtVflt0ujrTJVOFUINEL%2BXolatc8GupxH4S%2FNO15w%2BJrta8U3BkHat1JrGVNWEaNveMCu8AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEWwuqi6vQRtCuQqAqqtOZzAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMjOZ4rxJfPfV7U0owAgEQgDsrzl8WHLn3cGHAMtW0wPQqnIypOAbjtwDL1glWvQH4VrUXTQ%2BjI%2FaxCZtLM462%2BdEbMgwsdlG1pv4TNAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEASqMCXEG7Pg%2FDfThEb0IM04AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwxl9xp23yMX5XzQ4cCARCAO4dQ3qREKF7TVTTZmmNVoBjON35Ds1J5KrLECNVJolV30TPt4pZI0Y7IEbCgV7QWvYfm%2BU%2FblFOsEslCAgAAAAAMAAAQAAAAAAAAAAAAAAAAAPgMKT%2Bd88GQC0IRhjRBEKb%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIDzV3XoTaRilcDYvMe%2F8dSFYp6zESjngnSpnoiY%2Fr1RW8RCytyog5S%2FsKtZhvqlC83tEuZgDkx56wKzl96kqh57d0%3D&product=jira&product=confluence
 
 ## Installing SunsetProof (Judges & Site Admins)
 
-1. Open the **Judge Installation URL** once external sharing is enabled in the Atlassian Developer Console (see [docs/INSTALLATION.md](docs/INSTALLATION.md)).
+1. Open the **Judge Installation URL** above (verified `HTTP 200 OK`, displays `sunsetproof`, `For Jira, Confluence`, and all 5 scopes).
 2. Choose an Atlassian Cloud site with **both Jira Cloud and Confluence Cloud** connected on the same site.
 3. Approve the five minimal scopes (`storage:app`, `read:jira-work`, `read:jira-user`, `read:page:confluence`, `read:space:confluence`).
 4. In Jira, navigate to **Apps → SunsetProof**.

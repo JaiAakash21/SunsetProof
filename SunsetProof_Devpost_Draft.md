@@ -63,7 +63,12 @@ A **Done** Jira migration ticket does not prove that the API version a consumer 
 ## 6. Judge Installation & Testing Instructions
 
 ### Installation (Production Release `2.0.0`)
-1. Open the **Judge Installation URL** *(pending external sharing toggle in Atlassian Developer Console at `https://developer.atlassian.com/console/myapps/c9935dcb-4cd3-4f6a-b592-bd2b0c6dfa35/manage/distribution` — paste generated URL here before submitting Devpost)*.
+- **Judge Installation URL (verified `HTTP 200 OK`, Jira + Confluence):**
+  https://developer.atlassian.com/console/install/c9935dcb-4cd3-4f6a-b592-bd2b0c6dfa35?signature=AYABeGd%2B9kudlzhbZhh%2FmhMkl0gAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBJzke4ebCMwiaqY2dnT3boAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJFzOQpJ9qS116Ks2QIBEIA738xx7KirbMtVflt0ujrTJVOFUINEL%2BXolatc8GupxH4S%2FNO15w%2BJrta8U3BkHat1JrGVNWEaNveMCu8AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEWwuqi6vQRtCuQqAqqtOZzAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMjOZ4rxJfPfV7U0owAgEQgDsrzl8WHLn3cGHAMtW0wPQqnIypOAbjtwDL1glWvQH4VrUXTQ%2BjI%2FaxCZtLM462%2BdEbMgwsdlG1pv4TNAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEASqMCXEG7Pg%2FDfThEb0IM04AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwxl9xp23yMX5XzQ4cCARCAO4dQ3qREKF7TVTTZmmNVoBjON35Ds1J5KrLECNVJolV30TPt4pZI0Y7IEbCgV7QWvYfm%2BU%2FblFOsEslCAgAAAAAMAAAQAAAAAAAAAAAAAAAAAPgMKT%2Bd88GQC0IRhjRBEKb%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIDzV3XoTaRilcDYvMe%2F8dSFYp6zESjngnSpnoiY%2Fr1RW8RCytyog5S%2FsKtZhvqlC83tEuZgDkx56wKzl96kqh57d0%3D&product=jira&product=confluence
+- **Privacy Policy:** https://gist.github.com/JaiAakash21/f01a5e8fcde3e04638ac0fbed63596df
+- **Support Contact:** `keshvajaiaakash@gmail.com`
+
+1. Open the **Judge Installation URL** above.
 2. Select an Atlassian Cloud site that has **both Jira Cloud and Confluence Cloud** linked on the same site.
 3. Approve the minimal requested scopes (`storage:app`, `read:jira-work`, `read:jira-user`, `read:page:confluence`, `read:space:confluence`).
 4. In Jira, open **Apps → SunsetProof**.
@@ -119,7 +124,7 @@ A **Done** Jira migration ticket does not prove that the API version a consumer 
 - [x] Deployed to `production` (`2.0.0`, major version `2`, `forge lint` clean)
 - [x] Category selected: **Apps for Software Teams**
 - [x] No false bonus claims (MCP, Rovo, telemetry, automatic discovery excluded)
-- [ ] Enable **Sharing** in Atlassian Developer Console (`https://developer.atlassian.com/console/myapps/c9935dcb-4cd3-4f6a-b592-bd2b0c6dfa35/manage/distribution`) and paste generated Judge Installation URL above and in `README.md`
-- [ ] Test Judge Installation URL on a clean Jira + Confluence site (if available)
+- [x] External **Sharing with anyone** enabled (`GoodFellas`, personal data: `Yes`, public Privacy Policy Gist) and Judge Installation URL verified (`HTTP 200 OK`)
+- [ ] Test Judge Installation URL on a clean Jira + Confluence site (provisioning check in progress)
 - [ ] Test non-admin restricted-source permissions on `goodfellas-codegeist.atlassian.net`
 - [ ] Record live `< 5 min` demo video, upload as **Public** YouTube video, and submit on `codegeist2026.devpost.com` before Dec 22, 12:00 PM PST (Dec 23, 01:30 AM IST)
